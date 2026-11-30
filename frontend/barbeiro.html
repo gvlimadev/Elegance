@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  barbeiro.html — ÁREA DO BARBEIRO
+  Casos de uso: UC07 (agenda do dia), UC08 (fila de encaixe),
+  UC09 (iniciar/concluir atendimento), UC10 (registrar falta).
+  À esquerda, a agenda do dia em ordem de horário com os intervalos
+  livres. À direita, a fila de encaixe e o formulário para incluir
+  quem chegou sem horário. Tudo é preenchido pelo barbeiro.js.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda do dia · Elegance</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilo.css">
+
+  <script src="js/api.js" defer></script>
+  <script src="js/util.js" defer></script>
+  <script src="js/validacao.js" defer></script>
+  <script src="js/barbeiro.js" defer></script>
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="cabecalho__esquerda">
+      <a class="logo" href="barbeiro.html">
+        <span class="logo__marca" aria-hidden="true">E</span>
+        <span class="logo__nome">ELEGANCE</span>
+      </a>
+      <nav class="menu" aria-label="Menu do barbeiro">
+        <a href="barbeiro.html" aria-current="page">Agenda do dia</a>
+      </nav>
+    </div>
+    <div class="cabecalho__usuario">
+      <!-- O JS escreve "Nome · Barbeiro" aqui -->
+      <span id="nome-usuario"></span>
+      <button id="botao-sair" class="botao-link" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main class="conteudo barbeiro">
+
+    <!-- ============ AGENDA (coluna principal) ============ -->
+    <section class="barbeiro__agenda" aria-labelledby="titulo-agenda">
+      <div class="topo-pagina">
+        <div>
+          <h1 id="titulo-agenda" class="titulo">Agenda do dia</h1>
+          <p id="data-por-extenso" class="subtitulo"></p>
+        </div>
+
+        <!-- Navegação entre dias (UC07, fluxo alternativo: escolher outra data) -->
+        <div class="navegar-data">
+          <button id="dia-anterior" class="botao-icone" type="button" aria-label="Dia anterior">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <label for="data-agenda" class="so-leitor">Data da agenda</label>
+          <input id="data-agenda" type="date">
+          <button id="dia-seguinte" class="botao-icone" type="button" aria-label="Próximo dia">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <button id="voltar-hoje" class="botao botao--neutro botao--pequeno" type="button">Hoje</button>
+        </div>
+      </div>
+
+      <div id="aviso" class="aviso" role="status"></div>
+
+      <!-- Lista de agendamentos e intervalos livres, em ordem de horário -->
+      <div id="linha-tempo" class="linha-tempo">
+        <p class="texto-apagado">Carregando...</p>
+      </div>
+    </section>
+
+    <!-- ============ LATERAL: FILA DE ENCAIXE ============ -->
+    <aside class="barbeiro__lateral">
+
+      <section class="caixa caixa--dourada" aria-labelledby="titulo-fila">
+        <div class="caixa__cabeca">
+          <h2 id="titulo-fila" class="caixa__titulo">Fila de encaixe</h2>
+          <span id="contador-fila" class="etiqueta etiqueta--AGENDADO">0 na fila</span>
+        </div>
+
+        <!-- <ol> porque a ordem importa: é uma fila (FIFO) -->
+        <ol id="lista-fila" class="fila"></ol>
+
+        <button id="botao-chamar" class="botao botao--largo" type="button">Chamar próximo</button>
+        <div id="aviso-fila" class="aviso" role="status"></div>
+        <p class="passo__nota">O próximo só é chamado se o serviço dele couber no intervalo livre até o próximo agendamento.</p>
+      </section>
+
+      <!-- Incluir quem chegou sem horário (UC08 passos 1 e 2) -->
+      <form id="form-fila" class="caixa" novalidate>
+        <h2 class="caixa__subtitulo">Adicionar à fila</h2>
+
+        <div class="campo campo--compacto">
+          <label for="fila-nome">Nome do cliente</label>
+          <input id="fila-nome" type="text" autocomplete="off" aria-describedby="fila-nome-erro" required>
+          <span id="fila-nome-erro" class="campo__erro"></span>
+        </div>
+
+        <div class="campo campo--compacto">
+          <label for="fila-servico">Serviço</label>
+          <select id="fila-servico" aria-describedby="fila-servico-erro" required></select>
+          <span id="fila-servico-erro" class="campo__erro"></span>
+        </div>
+
+        <button id="botao-entrar-fila" class="botao botao--contorno botao--pequeno" type="submit">Adicionar à fila</button>
+      </form>
+    </aside>
+  </main>
+</body>
+</html>

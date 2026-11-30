@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+  index.html — TELA DE LOGIN (UC02)
+  É a primeira página do site (o Spring Boot abre o index.html da pasta
+  static quando você acessa http://localhost:8080). O login é único:
+  cliente e barbeiro entram aqui com e-mail e senha, e o JS manda cada
+  um para a sua área de acordo com o "perfil" que o backend devolve.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar · Elegance</title>
+
+  <!-- Fontes do Google: Playfair Display (títulos) e Inter (textos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilo.css">
+
+  <!--
+    "defer" baixa os scripts sem travar a página e só os executa depois
+    que o HTML inteiro foi lido. Assim o JS já encontra os elementos.
+    A ordem importa: api e util antes do script da tela.
+  -->
+  <script src="js/api.js" defer></script>
+  <script src="js/util.js" defer></script>
+  <script src="js/validacao.js" defer></script>
+  <script src="js/login.js" defer></script>
+</head>
+<body>
+  <div class="entrada">
+
+    <!-- Coluna da esquerda: marca e frase de apresentação -->
+    <aside class="entrada__apresentacao">
+      <div class="logo">
+        <span class="logo__marca" aria-hidden="true">E</span>
+        <span class="logo__nome">ELEGANCE</span>
+      </div>
+
+      <div class="entrada__chamada">
+        <div class="filete" aria-hidden="true"></div>
+        <h1>Seu horário marcado, sem fila de espera.</h1>
+        <p>Escolha o serviço, o barbeiro e o horário que preferir.</p>
+      </div>
+
+      <p class="entrada__rodape">Barbearia Elegance</p>
+    </aside>
+
+    <!-- Coluna da direita: o formulário -->
+    <main class="entrada__formulario">
+      <!--
+        novalidate desliga os balões de erro padrão do navegador,
+        porque quem valida e mostra as mensagens é o nosso JS.
+      -->
+      <form id="form-login" novalidate>
+        <div>
+          <h2>Entrar</h2>
+          <p class="subtitulo">Use seu e-mail e senha.</p>
+        </div>
+
+        <!-- Mensagens gerais (senha errada, cadastro feito...) -->
+        <div id="aviso" class="aviso" role="status"></div>
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email"
+                 placeholder="nome@email.com" aria-describedby="email-erro" required>
+          <span id="email-erro" class="campo__erro"></span>
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" autocomplete="current-password"
+                 aria-describedby="senha-erro" required>
+          <span id="senha-erro" class="campo__erro"></span>
+        </div>
+
+        <button id="botao-entrar" class="botao botao--largo" type="submit">Entrar</button>
+
+        <p class="entrada__trocar">
+          Ainda não tem conta? <a href="cadastro.html">Criar conta</a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

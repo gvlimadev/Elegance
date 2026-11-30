@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+  cadastro.html — CADASTRO DO CLIENTE (UC01)
+  Campos da ERS v0.9 (RF01): nome, telefone, e-mail e senha.
+  O JS (cadastro.js) valida tudo antes de enviar (RNF04).
+  Barbeiros não se cadastram aqui: eles são criados no backend.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar conta · Elegance</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/estilo.css">
+
+  <script src="js/api.js" defer></script>
+  <script src="js/util.js" defer></script>
+  <script src="js/validacao.js" defer></script>
+  <script src="js/cadastro.js" defer></script>
+</head>
+<body>
+  <div class="entrada">
+
+    <aside class="entrada__apresentacao">
+      <a class="logo" href="index.html">
+        <span class="logo__marca" aria-hidden="true">E</span>
+        <span class="logo__nome">ELEGANCE</span>
+      </a>
+
+      <div class="entrada__chamada">
+        <div class="filete" aria-hidden="true"></div>
+        <h1>Crie sua conta e agende em poucos passos.</h1>
+        <p>Depois do cadastro você já pode marcar, remarcar ou cancelar seus horários.</p>
+      </div>
+
+      <p class="entrada__rodape">Barbearia Elegance</p>
+    </aside>
+
+    <main class="entrada__formulario">
+      <form id="form-cadastro" novalidate>
+        <div>
+          <h2>Criar conta</h2>
+          <p class="subtitulo">Todos os campos são obrigatórios.</p>
+        </div>
+
+        <div id="aviso" class="aviso" role="status"></div>
+
+        <div class="campo">
+          <label for="nome">Nome completo</label>
+          <input id="nome" name="nome" type="text" autocomplete="name"
+                 aria-describedby="nome-erro" required>
+          <span id="nome-erro" class="campo__erro"></span>
+        </div>
+
+        <div class="campo">
+          <label for="telefone">Telefone</label>
+          <!-- type="tel" abre o teclado numérico em celulares e não bloqueia parênteses -->
+          <input id="telefone" name="telefone" type="tel" autocomplete="tel"
+                 placeholder="(62) 99999-9999" aria-describedby="telefone-erro" required>
+          <span id="telefone-erro" class="campo__erro"></span>
+        </div>
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email"
+                 placeholder="nome@email.com" aria-describedby="email-erro" required>
+          <span id="email-erro" class="campo__erro"></span>
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <!-- autocomplete="new-password" faz o navegador sugerir uma senha nova -->
+          <input id="senha" name="senha" type="password" autocomplete="new-password"
+                 aria-describedby="senha-dica senha-erro" required>
+          <span id="senha-dica" class="campo__dica">Mínimo de 8 caracteres.</span>
+          <span id="senha-erro" class="campo__erro"></span>
+        </div>
+
+        <button id="botao-criar" class="botao botao--largo" type="submit">Criar conta</button>
+
+        <p class="entrada__trocar">
+          Já tem conta? <a href="index.html">Entrar</a>
+        </p>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

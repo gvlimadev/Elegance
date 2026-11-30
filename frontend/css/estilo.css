@@ -1,0 +1,1227 @@
+/* =====================================================================
+   ELEGANCE — folha de estilo única do site
+   ---------------------------------------------------------------------
+   Todas as páginas usam este arquivo. Ele está dividido em blocos:
+
+     1. Variáveis (cores, fontes, raios)  -> mude aqui para mudar o site todo
+     2. Base (body, links, títulos)
+     3. Logo e cabeçalho das áreas logadas
+     4. Telas de login e cadastro (layout em duas colunas)
+     5. Formulários (rótulo, campo, mensagem de erro)
+     6. Botões
+     7. Avisos (sucesso, erro, informação)
+     8. Etiquetas de status (Agendado, Concluído...)
+     9. Área do cliente (cartões de agendamento, tabela de anteriores)
+    10. Tela de agendar (opções, dias, horários, resumo)
+    11. Área do barbeiro (linha do tempo e fila de encaixe)
+    12. Utilitários pequenos
+
+   O site é só para computador (ERS v0.9, RNF03): por isso não há
+   media queries para celular. A largura mínima pensada é 1280 px.
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. VARIÁVEIS
+   "Custom properties" do CSS: declaradas em :root (a raiz da página)
+   e usadas com var(--nome). Trocar uma cor aqui troca no site inteiro.
+   --------------------------------------------------------------------- */
+:root {
+  /* Fundos, do mais escuro para o mais claro */
+  --fundo: #0E0E0E;          /* fundo da página */
+  --fundo-painel: #141414;   /* cabeçalho e painel lateral do login */
+  --fundo-cartao: #161513;   /* cartões e caixas */
+  --fundo-campo: #181715;    /* dentro dos inputs */
+  --fundo-destaque: #1F1C16; /* item selecionado (dourado bem escuro) */
+
+  /* Bordas */
+  --borda: #2A2722;
+  --borda-forte: #3A362F;
+  --borda-dourada: #3A3222;
+
+  /* Textos */
+  --texto: #F2EFE8;          /* texto principal */
+  --texto-suave: #D8D3C8;    /* rótulos */
+  --texto-apagado: #A39E93;  /* textos de apoio */
+  --texto-fraco: #8F8A80;    /* dicas pequenas */
+
+  /* Dourado (a cor da marca) */
+  --dourado: #C9A24B;        /* botões principais */
+  --dourado-claro: #E8CB85;  /* textos dourados sobre fundo escuro */
+  --dourado-link: #D4AF5A;
+
+  /* Cores de estado */
+  --erro: #F08A74;
+  --erro-borda: #E0745E;
+  --erro-fundo: #2E1A15;
+  --sucesso: #8FD3A0;
+  --sucesso-fundo: #17281C;
+  --info: #8DBBEB;
+  --info-fundo: #16263A;
+
+  /* Fontes: Playfair Display nos títulos, Inter no resto.
+     Se a internet cair, o navegador usa as fontes de reserva da lista. */
+  --fonte-titulo: 'Playfair Display', Georgia, serif;
+  --fonte-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Cantos arredondados */
+  --raio: 8px;
+  --raio-grande: 14px;
+}
+
+
+/* ---------------------------------------------------------------------
+   2. BASE
+   --------------------------------------------------------------------- */
+
+/* box-sizing: border-box faz a largura incluir padding e borda.
+   Assim "width: 100%" nunca estoura o contêiner. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--dourado-link);
+}
+
+a:hover {
+  color: var(--dourado-claro);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Títulos grandes usam a fonte serifada */
+.titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 36px;
+  line-height: 1.15;
+}
+
+.subtitulo {
+  margin: 6px 0 0;
+  color: var(--texto-apagado);
+}
+
+/* Anel de foco visível para quem navega com Tab (acessibilidade).
+   :focus-visible só aparece no teclado, não no clique do mouse. */
+:focus-visible {
+  outline: 2px solid var(--dourado-claro);
+  outline-offset: 2px;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. LOGO E CABEÇALHO
+   --------------------------------------------------------------------- */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--texto);
+}
+
+/* O "E" dentro de um círculo dourado: a logo genérica do projeto */
+.logo__marca {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dourado);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fonte-titulo);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--dourado-link);
+}
+
+.logo__nome {
+  font-family: var(--fonte-titulo);
+  font-size: 20px;
+  letter-spacing: 0.24em;
+}
+
+.cabecalho {
+  height: 72px;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--fundo-painel);
+  border-bottom: 1px solid var(--borda);
+}
+
+.cabecalho__esquerda {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.menu {
+  display: flex;
+  gap: 8px;
+}
+
+.menu a {
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-weight: 500;
+  color: var(--texto-suave);
+  text-decoration: none;
+}
+
+.menu a:hover {
+  color: var(--texto);
+  background: var(--fundo-cartao);
+}
+
+/* aria-current="page" marca o link da página atual.
+   Usar o atributo no seletor evita criar uma classe só para isso. */
+.menu a[aria-current="page"] {
+  font-weight: 600;
+  color: var(--dourado-link);
+  background: #221E16;
+}
+
+.cabecalho__usuario {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+  color: var(--texto-apagado);
+}
+
+/* Conteúdo central das páginas logadas */
+.conteudo {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px;
+}
+
+
+/* ---------------------------------------------------------------------
+   4. LOGIN E CADASTRO (duas colunas: apresentação | formulário)
+   --------------------------------------------------------------------- */
+.entrada {
+  min-height: 100vh;
+  display: flex;
+}
+
+.entrada__apresentacao {
+  flex: 1 1 50%;
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--fundo-painel);
+  border-right: 1px solid var(--borda);
+}
+
+.entrada__chamada {
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* O tracinho dourado acima da frase */
+.filete {
+  width: 56px;
+  height: 2px;
+  background: var(--dourado);
+}
+
+.entrada__chamada h1 {
+  font-family: var(--fonte-titulo);
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.entrada__chamada p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--texto-apagado);
+}
+
+.entrada__rodape {
+  margin: 0;
+  font-size: 13px;
+  color: var(--texto-fraco);
+}
+
+.entrada__formulario {
+  flex: 1 1 50%;
+  padding: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.entrada__formulario form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.entrada__formulario h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 32px;
+}
+
+.entrada__trocar {
+  margin: 0;
+  text-align: center;
+  color: var(--texto-apagado);
+}
+
+.entrada__trocar a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+
+/* ---------------------------------------------------------------------
+   5. FORMULÁRIOS
+   Estrutura de cada campo:
+     <div class="campo">
+       <label>  <input>  <span class="campo__erro">
+     </div>
+   --------------------------------------------------------------------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.campo input,
+.campo select {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda-forte);
+  background: var(--fundo-campo);
+  color: var(--texto);
+  font: inherit;
+}
+
+/* Deixa o calendário nativo do input date no tema escuro */
+input[type="date"] {
+  color-scheme: dark;
+}
+
+.campo input:focus,
+.campo select:focus {
+  border-color: var(--dourado);
+  outline: none;
+}
+
+/* O JS coloca aria-invalid="true" no campo com erro.
+   O mesmo atributo serve ao leitor de tela e ao estilo. */
+.campo input[aria-invalid="true"] {
+  border: 1.5px solid var(--erro-borda);
+}
+
+.campo__dica {
+  font-size: 13px;
+  color: var(--texto-fraco);
+}
+
+.campo__erro {
+  font-size: 13px;
+  color: var(--erro);
+}
+
+/* Some quando não há erro, para não deixar espaço vazio */
+.campo__erro:empty {
+  display: none;
+}
+
+/* Campos menores, usados na área do barbeiro */
+.campo--compacto input,
+.campo--compacto select {
+  height: 44px;
+}
+
+
+/* ---------------------------------------------------------------------
+   6. BOTÕES
+   .botao            -> dourado cheio (ação principal)
+   .botao--contorno  -> só a borda dourada (ação secundária)
+   .botao--neutro    -> borda cinza (ação de menor peso, como Cancelar)
+   --------------------------------------------------------------------- */
+.botao {
+  height: 48px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--dourado);
+  border-radius: var(--raio);
+  background: var(--dourado);
+  color: var(--fundo);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.botao:hover {
+  background: var(--dourado-claro);
+  border-color: var(--dourado-claro);
+  color: var(--fundo);
+}
+
+.botao--contorno {
+  background: transparent;
+  color: var(--dourado-claro);
+}
+
+.botao--contorno:hover {
+  background: var(--fundo-destaque);
+  color: var(--dourado-claro);
+}
+
+.botao--neutro {
+  background: transparent;
+  border-color: var(--borda-forte);
+  color: var(--texto-suave);
+  font-weight: 500;
+}
+
+.botao--neutro:hover {
+  background: var(--fundo-cartao);
+  border-color: var(--texto-fraco);
+  color: var(--texto);
+}
+
+.botao--pequeno {
+  height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.botao--largo {
+  width: 100%;
+}
+
+/* Botão desativado: o JS usa isso para impedir clique duplo (RNF04) */
+.botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Botão quadrado só com ícone (setas da agenda) */
+.botao-icone {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda-forte);
+  background: var(--fundo-cartao);
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.botao-icone:hover {
+  color: var(--texto);
+  border-color: var(--texto-fraco);
+}
+
+.botao-icone:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Botão com cara de link (usado em "Sair") */
+.botao-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.botao-link:hover {
+  color: var(--dourado-claro);
+}
+
+
+/* ---------------------------------------------------------------------
+   7. AVISOS
+   Uma caixa de mensagem que o JS preenche. Quando está vazia, some.
+   --------------------------------------------------------------------- */
+.aviso {
+  padding: 14px 16px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda-forte);
+  background: var(--fundo-cartao);
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+.aviso:empty {
+  display: none;
+}
+
+.aviso--erro {
+  border-color: #5A2E24;
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.aviso--sucesso {
+  border-color: #24452E;
+  background: var(--sucesso-fundo);
+  color: var(--sucesso);
+}
+
+.aviso--info {
+  border-color: #23405F;
+  background: var(--info-fundo);
+  color: var(--info);
+}
+
+.aviso a {
+  color: inherit;
+  font-weight: 600;
+}
+
+
+/* ---------------------------------------------------------------------
+   8. ETIQUETAS DE STATUS
+   Uma classe por status do backend (enum StatusAgendamento).
+   --------------------------------------------------------------------- */
+.etiqueta {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etiqueta--AGENDADO       { background: #2A2416; color: var(--dourado-claro); }
+.etiqueta--EM_ATENDIMENTO { background: var(--info-fundo); color: var(--info); }
+.etiqueta--CONCLUIDO      { background: var(--sucesso-fundo); color: var(--sucesso); }
+.etiqueta--NAO_COMPARECEU { background: var(--erro-fundo); color: var(--erro); }
+.etiqueta--CANCELADO      { background: #232220; color: var(--texto-apagado); }
+.etiqueta--ENCAIXE        { background: #262420; color: var(--texto-suave); }
+
+
+/* ---------------------------------------------------------------------
+   9. ÁREA DO CLIENTE
+   --------------------------------------------------------------------- */
+.topo-pagina {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+/* Título pequeno em caixa alta: "PRÓXIMOS", "ANTERIORES" */
+.secao__titulo {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dourado);
+}
+
+.secao__titulo--apagado {
+  color: var(--texto-apagado);
+}
+
+/* Cartão de um agendamento futuro */
+.cartao-agendamento {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: var(--fundo-cartao);
+  border: 1px solid var(--borda);
+}
+
+/* Quadradinho com o dia e o mês */
+.data-bloco {
+  width: 72px;
+  flex-shrink: 0;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--raio);
+  background: var(--fundo-destaque);
+  border: 1px solid var(--borda-dourada);
+}
+
+.data-bloco__dia {
+  font-family: var(--fonte-titulo);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--dourado-claro);
+}
+
+.data-bloco__mes {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--texto-apagado);
+}
+
+.cartao-agendamento__info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cartao-agendamento__servico {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cartao-agendamento__detalhe {
+  font-size: 14px;
+  color: var(--texto-apagado);
+}
+
+.cartao-agendamento__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Texto que aparece no lugar dos botões quando faltam menos de 2 h */
+.cartao-agendamento__bloqueado {
+  max-width: 260px;
+  font-size: 13px;
+  color: var(--texto-fraco);
+  text-align: right;
+}
+
+/* Tabela dos agendamentos anteriores */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tabela th,
+.tabela td {
+  padding: 14px 24px;
+  text-align: left;
+}
+
+.tabela th {
+  background: var(--fundo-cartao);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-apagado);
+}
+
+.tabela td {
+  border-top: 1px solid var(--borda);
+  color: var(--texto-suave);
+}
+
+/* Estado vazio: quando não há nada para listar */
+.vazio {
+  padding: 40px;
+  border: 1px dashed var(--borda-forte);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  color: var(--texto-apagado);
+}
+
+.vazio p {
+  margin: 0;
+}
+
+
+/* ---------------------------------------------------------------------
+   10. TELA DE AGENDAR
+   --------------------------------------------------------------------- */
+.agendar {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+}
+
+.agendar__passos {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.passo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.passo__cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.passo__titulo {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* O número dourado antes do título ("1.", "2."...) */
+.passo__numero {
+  color: var(--dourado);
+}
+
+.passo__nota {
+  margin: 0;
+  font-size: 13px;
+  color: var(--texto-fraco);
+}
+
+/* Grade de cartões clicáveis (serviços e barbeiros) */
+.grade-opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Um cartão de opção. É um <button> de verdade, para funcionar
+   no teclado. aria-pressed diz se está escolhido. */
+.opcao {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  background: var(--fundo-cartao);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opcao:hover {
+  border-color: var(--borda-forte);
+}
+
+.opcao[aria-pressed="true"] {
+  border: 1.5px solid var(--dourado);
+  background: var(--fundo-destaque);
+}
+
+.opcao:disabled {
+  cursor: default;
+}
+
+.opcao__textos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.opcao__nome {
+  font-weight: 600;
+}
+
+.opcao__detalhe {
+  font-size: 13px;
+  color: var(--texto-apagado);
+}
+
+/* Círculo com a inicial do barbeiro */
+.avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #262420;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.opcao[aria-pressed="true"] .avatar {
+  background: #3A3222;
+  color: var(--dourado-claro);
+}
+
+/* Linha de dias: seta | 7 dias | seta */
+.dias {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dias__lista {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dia {
+  height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  background: var(--fundo-cartao);
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dia__semana {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--texto-apagado);
+}
+
+.dia__numero {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dia[aria-pressed="true"] {
+  border-color: var(--dourado);
+  background: var(--dourado);
+  color: var(--fundo);
+}
+
+.dia[aria-pressed="true"] .dia__semana {
+  color: var(--fundo);
+  font-weight: 600;
+}
+
+/* Dias fora do limite de 30 dias (RN02) */
+.dia:disabled {
+  border-style: dashed;
+  background: transparent;
+  color: var(--texto-fraco);
+  cursor: not-allowed;
+}
+
+/* Grade dos horários livres */
+.horarios {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.horario {
+  height: 44px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda-forte);
+  background: var(--fundo-cartao);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.horario:hover {
+  border-color: var(--dourado);
+}
+
+.horario[aria-pressed="true"] {
+  border-color: var(--dourado);
+  background: var(--dourado);
+  color: var(--fundo);
+  font-weight: 700;
+}
+
+/* Caixa de resumo à direita */
+.resumo {
+  flex: 0 0 340px;
+  position: sticky; /* acompanha a rolagem da página */
+  top: 24px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: var(--raio-grande);
+  background: var(--fundo-cartao);
+  border: 1px solid var(--borda-dourada);
+}
+
+.resumo h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+}
+
+/* Lista de definição: <dt> é o nome, <dd> é o valor */
+.resumo dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 16px;
+}
+
+.resumo dt {
+  color: var(--texto-apagado);
+}
+
+.resumo dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+}
+
+.resumo__valor {
+  padding-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid var(--borda);
+  color: var(--texto-apagado);
+}
+
+.resumo__preco {
+  font-family: var(--fonte-titulo);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--dourado-claro);
+}
+
+.resumo__nota {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texto-fraco);
+}
+
+/* Tela de confirmação depois de agendar */
+.confirmacao {
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  border-radius: var(--raio-grande);
+  background: var(--fundo-cartao);
+  border: 1px solid var(--borda-dourada);
+}
+
+.confirmacao__acoes {
+  display: flex;
+  gap: 12px;
+}
+
+
+/* ---------------------------------------------------------------------
+   11. ÁREA DO BARBEIRO
+   --------------------------------------------------------------------- */
+.barbeiro {
+  max-width: 1240px;
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.barbeiro__agenda {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.barbeiro__lateral {
+  flex: 0 0 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.navegar-data {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navegar-data input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda-forte);
+  background: var(--fundo-cartao);
+  color: var(--texto);
+  font: inherit;
+}
+
+.linha-tempo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Um item da agenda (agendamento ou intervalo livre) */
+.item-agenda {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: var(--fundo-cartao);
+  border: 1px solid var(--borda);
+}
+
+.item-agenda__hora {
+  width: 120px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.item-agenda__info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item-agenda__cliente {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.item-agenda__servico {
+  font-size: 14px;
+  color: var(--texto-apagado);
+}
+
+.item-agenda__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Texto pequeno sob o botão "Não compareceu" bloqueado */
+.item-agenda__espera {
+  font-size: 12px;
+  color: var(--texto-fraco);
+}
+
+/* Variações por situação */
+.item-agenda--livre {
+  padding: 14px 20px;
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--borda-forte);
+  color: var(--texto-apagado);
+}
+
+.item-agenda--livre .item-agenda__hora {
+  font-weight: 600;
+  color: var(--texto-apagado);
+}
+
+.item-agenda--EM_ATENDIMENTO {
+  background: var(--fundo-destaque);
+  border: 1.5px solid var(--dourado);
+}
+
+.item-agenda--EM_ATENDIMENTO .item-agenda__hora {
+  color: var(--dourado-claro);
+}
+
+/* Concluídos e faltas ficam apagados: já passaram */
+.item-agenda--CONCLUIDO,
+.item-agenda--NAO_COMPARECEU {
+  background: #121211;
+  border-color: #22211E;
+}
+
+.item-agenda--CONCLUIDO .item-agenda__hora,
+.item-agenda--CONCLUIDO .item-agenda__cliente,
+.item-agenda--NAO_COMPARECEU .item-agenda__hora,
+.item-agenda--NAO_COMPARECEU .item-agenda__cliente {
+  color: var(--texto-apagado);
+}
+
+/* Caixa da lateral (fila e formulário) */
+.caixa {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-radius: var(--raio-grande);
+  background: var(--fundo-cartao);
+  border: 1px solid var(--borda);
+}
+
+.caixa--dourada {
+  border-color: var(--borda-dourada);
+}
+
+.caixa__cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.caixa__titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+}
+
+.caixa__subtitulo {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fila {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fila__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #1B1A17;
+}
+
+.fila__posicao {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #3A3222;
+  color: var(--dourado-claro);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fila__textos {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fila__nome {
+  font-weight: 600;
+}
+
+.fila__detalhe,
+.fila__chegada {
+  font-size: 13px;
+  color: var(--texto-apagado);
+}
+
+.fila__vazia {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--borda-forte);
+  border-radius: 10px;
+  text-align: center;
+  color: var(--texto-apagado);
+}
+
+
+/* ---------------------------------------------------------------------
+   12. UTILITÁRIOS
+   --------------------------------------------------------------------- */
+
+/* Esconde da tela mas mantém para leitores de tela
+   (usado em rótulos que não cabem no visual) */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* O atributo hidden do HTML precisa vencer o display:flex das classes */
+[hidden] {
+  display: none !important;
+}
+
+.texto-apagado {
+  color: var(--texto-apagado);
+}
+
+/* Lista vertical simples (cartões um embaixo do outro) */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Aviso solto no meio da página ganha um respiro embaixo */
+.conteudo > .aviso {
+  margin-bottom: 24px;
+}
