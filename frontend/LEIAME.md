@@ -1,95 +1,154 @@
-# Front-end do Elegance
+# Front-end do Elegance (Thymeleaf, sem JavaScript)
 
-HTML, CSS e JavaScript puros, sem frameworks (ERS v0.9, RNF03). Tudo aqui vai para a pasta `src/main/resources/static` do projeto Spring Boot.
+As páginas são **templates Thymeleaf**: HTML comum com atributos `th:*` que o Spring Boot preenche no servidor antes de mandar a página ao navegador. Não há nenhuma linha de JavaScript. A validação no navegador usa só atributos do HTML5 (`required`, `type="email"`, `minlength`, `pattern`, `min`/`max`), e o servidor repete tudo com Bean Validation (RNF04).
 
-## Como usar
-
-1. Copie **o conteúdo** desta pasta (`frontend/`) para `backend/src/main/resources/static/`. O `index.html` precisa ficar direto dentro de `static`.
-2. Rode o backend e abra `http://localhost:8080`. O Spring abre o `index.html` sozinho.
-3. Este `LEIAME.md` não precisa ir para o `static`.
-
-Para testar o front pelo **Live Server** (porta 5500) com o backend rodando, troque `API_BASE` no começo de `js/api.js` para `"http://localhost:8080"`. O `WebConfig` do backend já precisa liberar o CORS para a porta 5500 com `allowCredentials(true)`.
-
-## Arquivos
+## Onde cada coisa vai
 
 ```
-index.html        Login único (UC02). Primeira página do site.
-cadastro.html     Cadastro do cliente (UC01).
-cliente.html      Meus agendamentos: próximos e anteriores (UC04, UC05).
-agendar.html      Agendar (UC03). Com ?remarcar=ID vira Remarcar (UC06).
-barbeiro.html     Agenda do dia, atendimento, falta e fila de encaixe (UC07 a UC10).
-
-css/estilo.css    Um CSS só para o site inteiro. Cores ficam em variáveis no topo.
-
-js/api.js         Todas as chamadas fetch. Trata 401/403 (volta ao login) e os erros.
-js/util.js        Criação segura de elementos, datas, avisos, proteção das páginas.
-js/validacao.js   Regras de validação (RNF04) e máscara de telefone.
-js/login.js       Lógica de cada página (um arquivo por página).
-js/cadastro.js
-js/cliente.js
-js/agendar.js
-js/barbeiro.js
+frontend/templates/  ->  backend/src/main/resources/templates/
+frontend/static/     ->  backend/src/main/resources/static/
 ```
 
-A ordem dos `<script>` em cada HTML importa: `api.js` e `util.js` vêm antes do script da página, porque ele usa as funções deles.
+```
+templates/
+  login.html                 Login único (UC02)
+  cadastro.html              Cadastro do cliente (UC01)
+  fragments/layout.html      Pedaços reaproveitados: <head>, cabeçalho, avisos, etiqueta de status
+  cliente/agendamentos.html  Meus agendamentos (UC04)
+  cliente/cancelar.html      Confirmar cancelamento (UC05)
+  cliente/agendar.html       Agendar (UC03) e Remarcar (UC06)
+  barbeiro/agenda.html       Agenda do dia, atendimento, falta e fila (UC07 a UC10)
+static/
+  css/estilo.css             O CSS do site inteiro
+```
 
-## O que o front espera do backend
+Este `LEIAME.md` não precisa ir para o projeto.
 
-Os endpoints são os 18 do guia do backend. Abaixo, os campos que o JS lê. Se você der outro nome a algum campo no Java, troque também no JS.
+## O que precisa no backend
 
-| Endpoint | Envia | Espera receber |
+1. No `pom.xml`, a dependência do Thymeleaf (no Spring Initializr ela se chama "Thymeleaf"):
+
+   ```xml
+   <dependency>
+     <groupId>org.springframework.boot</groupId>
+     <artifactId>spring-boot-starter-thymeleaf</artifactId>
+   </dependency>
+   ```
+
+2. No `application.properties`, para datas saírem em português ("dez.", "sábado"):
+
+   ```properties
+   spring.web.locale=pt_BR
+   spring.web.locale-resolver=fixed
+   ```
+
+   Enquanto desenvolve, `spring.thymeleaf.cache=false` faz a página mudar sem reiniciar o servidor.
+
+3. Controllers com `@Controller` (não `@RestController`). O método devolve o **nome da view**, que é o caminho do template sem `templates/` e sem `.html`. Por exemplo, `return "cliente/agendamentos";` abre `templates/cliente/agendamentos.html`.
+
+4. Para mensagens depois de um POST, use `RedirectAttributes`:
+
+   ```java
+   redirectAttributes.addFlashAttribute("sucesso", "Agendamento cancelado.");
+   return "redirect:/cliente";
+   ```
+
+   O fragmento `avisos` mostra os atributos `sucesso`, `erro` e `info`.
+
+5. O atributo `usuario` (nome e perfil de quem está logado) precisa estar no Model de todas as páginas logadas, porque o cabeçalho usa. O jeito mais simples é um `@ControllerAdvice` com um método `@ModelAttribute("usuario")` que lê o usuário da `HttpSession`.
+
+6. O interceptor de login, em vez de responder 401/403, redireciona: sem sessão vai para `/login`; perfil errado vai para a área do próprio perfil.
+
+## Rotas, views e atributos do Model
+
+### Login e cadastro
+
+| Rota | Faz | Devolve |
 |---|---|---|
-| `POST /api/auth/login` | `{email, senha}` | `{id, nome, perfil}` com perfil `CLIENTE` ou `BARBEIRO` |
-| `POST /api/auth/cadastro` | `{nome, telefone, email, senha}` (telefone só com números) | 201; 409 se o e-mail existe |
-| `GET /api/auth/eu` | — | `{id, nome, perfil}` ou 401 |
-| `POST /api/auth/logout` | — | 204 |
-| `GET /api/servicos` | — | `[{id, nome, duracaoMinutos, preco}]` |
-| `GET /api/barbeiros` | — | `[{id, nome}]` |
-| `GET /api/barbeiros/{id}/horarios-livres?data=&servicoId=` | — | `["09:00:00", "09:15:00", ...]` (também aceita `"09:00"` ou data e hora completas) |
-| `GET /api/cliente/agendamentos` | — | lista de AgendamentoResponse |
-| `POST /api/cliente/agendamentos` | `{barbeiroId, servicoId, inicio}` | 201 + AgendamentoResponse |
-| `PATCH /api/cliente/agendamentos/{id}/cancelar` | — | 200 ou 409 |
-| `PATCH /api/cliente/agendamentos/{id}/remarcar` | `{barbeiroId, inicio}` | 200 ou 409 |
-| `GET /api/barbeiro/agenda?data=` | — | `{agendamentos: [...], intervalosLivres: [{inicio, fim}], tamanhoFila}` |
-| `PATCH /api/barbeiro/agendamentos/{id}/iniciar`, `/concluir`, `/falta` | — | 200 ou 409 |
-| `GET /api/barbeiro/fila` | — | `[{nomeCliente, servicoId, chegada}]` |
-| `POST /api/barbeiro/fila` | `{nomeCliente, servicoId}` | 201 |
-| `POST /api/barbeiro/fila/chamar` | — | AgendamentoResponse do encaixe, ou 409 |
+| `GET /` | | `redirect:/login`, ou a área do perfil se já estiver logado |
+| `GET /login` | | `"login"` |
+| `POST /login` | `@RequestParam email, senha` | certo: `redirect:/cliente` ou `redirect:/barbeiro`; errado: `"login"` com `erro` e `email` |
+| `POST /logout` | `session.invalidate()` | `redirect:/login` |
+| `GET /cadastro` | `model.addAttribute("cadastro", new CadastroForm())` | `"cadastro"` |
+| `POST /cadastro` | `@Valid @ModelAttribute("cadastro") CadastroForm form, BindingResult erros` | com erro: `"cadastro"`; certo: `redirect:/login` com flash `sucesso` e `email` |
 
-**AgendamentoResponse** que o front lê:
+`CadastroForm`: `nome`, `telefone`, `email`, `senha`, com getters e setters e as anotações `@NotBlank`, `@Email`, `@Size(min = 8)` e `@Pattern` (a mesma regex do `pattern` do HTML). E-mail repetido: `erros.rejectValue("email", "duplicado", "Este e-mail já tem cadastro.")`.
 
-```json
-{
-  "id": 7,
-  "nomeServico": "Corte de cabelo",
-  "nomeBarbeiro": "Carlos",
-  "nomeCliente": "João da Silva",
-  "inicio": "2026-12-05T10:00:00",
-  "fim": "2026-12-05T10:30:00",
-  "status": "AGENDADO",
-  "podeAlterar": true,
-  "encaixe": false,
-  "servicoId": 1,
-  "barbeiroId": 1
-}
-```
+### Área do cliente
 
-- `servicoId` e `barbeiroId` são recomendados: a tela de remarcar usa os dois para já deixar o serviço e o barbeiro marcados. Sem eles, o JS procura pelo nome.
-- `podeAlterar` vem da RN04 (2 horas). Se faltar, o JS calcula sozinho.
-- `encaixe` mostra a etiqueta "Encaixe" na agenda do barbeiro.
-- Datas sempre no formato ISO, sem fuso: `2026-12-05T10:00:00`. É o padrão do `LocalDateTime` com o `ObjectMapper` do Spring.
+| Rota | Faz | Devolve |
+|---|---|---|
+| `GET /cliente` | | `"cliente/agendamentos"` |
+| `GET /cliente/agendamentos/{id}/cancelar` | | `"cliente/cancelar"` |
+| `POST /cliente/agendamentos/{id}/cancelar` | cancela (RN04) | `redirect:/cliente` com flash `sucesso` ou `erro` |
+| `GET /cliente/agendar` | `@RequestParam(required = false)` `servicoId`, `barbeiroId`, `data` | `"cliente/agendar"` |
+| `POST /cliente/agendar` | `servicoId`, `barbeiroId`, `data`, `hora` | certo: `redirect:/cliente` com flash `sucesso`; 409: `"cliente/agendar"` com `erro` e os horários recalculados |
+| `GET /cliente/agendamentos/{id}/remarcar` | `barbeiroId`, `data` opcionais | `"cliente/agendar"` com `remarcando` |
+| `POST /cliente/agendamentos/{id}/remarcar` | `barbeiroId`, `data`, `hora` | `redirect:/cliente` com flash |
 
-**Erros:** todo erro deve vir como `{ "mensagem": "..." }`, e o front mostra esse texto. Na tela de agendar, um 409 cuja mensagem fala em "dia" (e não em "ocupado") é tratado como RN06 ("Você já tem um agendamento neste dia") e ganha um link para remarcar. Mantenha essas palavras nas mensagens do backend.
+Atributos do Model:
 
-## Onde estão as regras da ERS no front
+- **`cliente/agendamentos`**: `proximos` e `anteriores` (listas de `AgendamentoResponse`).
+- **`cliente/cancelar`**: `agendamento` (um `AgendamentoResponse`).
+- **`cliente/agendar`**:
+  - `servicos` e `barbeiros` (listas).
+  - `servicoId`, `barbeiroId` (`Long`) e `data` (`LocalDate`): o que o cliente escolheu.
+  - `hoje` e `limite` (`LocalDate`): hoje e hoje + 30 dias.
+  - `servicoEscolhido` e `barbeiroEscolhido` (o objeto ou `null`), para o resumo.
+  - `horarios` (`List<LocalTime>`, ou `null` enquanto falta escolher algo).
+  - `remarcando` (`AgendamentoResponse` ou `null`).
+  - `erro`, e `ofertaRemarcar` (`true` quando o erro é a RN06, "já tem agendamento neste dia").
 
-| Regra | Onde |
-|---|---|
-| RNF04 validação (e-mail, telefone com DDD, senha 8+, campos obrigatórios) | `validacao.js`, usado em `cadastro.js`, `login.js`, `barbeiro.js` |
-| RNF04 botão desativado após o 1º clique (CT14) | todos os `submit` e o `confirmar()` de `agendar.js` |
-| RN02 só até 30 dias | `LIMITE_DIAS` em `agendar.js` e `Validacao.dataAgendamento` |
-| RN04 2 horas para cancelar/remarcar | `podeAlterar()` em `cliente.js` |
-| RN05 tolerância de 10 minutos | `TOLERANCIA_MINUTOS` e `criarBotaoFalta()` em `barbeiro.js` |
-| RF02 bloquear a área do outro perfil | `exigirPerfil()` em `util.js` (o backend também bloqueia) |
+`AgendamentoResponse` lido pelos templates: `id`, `nomeServico`, `nomeBarbeiro`, `nomeCliente`, `inicio` e `fim` (`LocalDateTime`), `status` (enum `StatusAgendamento`), `podeAlterar` (boolean, RN04) e `encaixe` (boolean).
 
-O telefone da barbearia mostrado quando faltam menos de 2 horas fica em `TELEFONE_BARBEARIA`, no começo de `js/util.js`. Troque pelo número real.
+### Área do barbeiro
+
+| Rota | Faz | Devolve |
+|---|---|---|
+| `GET /barbeiro` | `@RequestParam(required = false) LocalDate data` (sem data = hoje) | `"barbeiro/agenda"` |
+| `POST /barbeiro/agendamentos/{id}/iniciar` | | `redirect:/barbeiro` com flash |
+| `POST /barbeiro/agendamentos/{id}/concluir` | | `redirect:/barbeiro` com flash (`info` sugerindo chamar o próximo se houver fila) |
+| `POST /barbeiro/agendamentos/{id}/falta` | | `redirect:/barbeiro` com flash |
+| `POST /barbeiro/fila` | `@Valid @ModelAttribute("encaixe") EncaixeForm` | `redirect:/barbeiro` |
+| `POST /barbeiro/fila/chamar` | | `redirect:/barbeiro` com flash |
+
+Atributos do Model de **`barbeiro/agenda`**:
+
+- `data` (`LocalDate`), `ehHoje` (boolean) e `agora` (`LocalDateTime`, para a regra dos 10 minutos).
+- `itens`: lista já em ordem de horário, misturando agendamentos e intervalos livres. Cada item tem `livre` (boolean), `inicio`, `fim`, `minutosLivres` e `agendamento` (`null` quando é livre). Pode ser um `record ItemAgenda(boolean livre, LocalDateTime inicio, LocalDateTime fim, long minutosLivres, AgendamentoResponse agendamento)`.
+- `fila`: itens com `nomeCliente`, `nomeServico` e `chegada` (`LocalDateTime`).
+- `servicos`: para o select do encaixe.
+- `encaixe`: `new EncaixeForm()` (`nomeCliente`, `servicoId`). Use `if (!model.containsAttribute("encaixe"))` para não apagar o que voltou com erro.
+
+## O que torna estes arquivos Thymeleaf
+
+| Sintaxe | O que faz | Exemplo em |
+|---|---|---|
+| `xmlns:th="http://www.thymeleaf.org"` | Declara o prefixo `th:` | todos |
+| `${...}` | Lê um atributo do Model (`${usuario.nome}` chama `getNome()`) | todos |
+| `*{...}` | Lê um campo do objeto do `th:object` | `cadastro.html` |
+| `@{...}` | Monta uma URL: `@{/cliente/agendamentos/{id}/cancelar(id=${ag.id})}` | todos |
+| `~{arquivo :: fragmento}` | Aponta para um fragmento | todos |
+| `\|texto ${var}\|` | Junta texto e variáveis | `layout.html` |
+| `th:text` | Troca o texto da tag | todos |
+| `th:each` | Repete a tag para cada item da lista | `agendamentos.html`, `agenda.html` |
+| `th:if` / `th:unless` | Mostra ou some com a tag | todos |
+| `th:switch` / `th:case` | Escolhe um entre vários | `layout.html` (status) |
+| `th:action`, `th:href` | URL do formulário e do link | todos |
+| `th:object` + `th:field` | Liga um formulário a um objeto Java | `cadastro.html`, `agenda.html` |
+| `th:errors`, `#fields.hasErrors` | Mostra os erros do `BindingResult` | `cadastro.html` |
+| `th:fragment`, `th:replace` | Cria e usa pedaços reaproveitáveis | `layout.html` |
+| `th:with` | Cria uma variável local | `agenda.html` |
+| `th:classappend` | Acrescenta uma classe CSS | `layout.html`, `agenda.html` |
+| `th:checked`, `th:disabled`, `th:value`, `th:attr` | Atributos calculados | `agendar.html`, `agenda.html` |
+| `#temporals.format`, `#lists.isEmpty`, `#strings`, `#numbers` | Funções prontas (datas, listas, textos, números) | vários |
+| comentário de bloco do Thymeleaf | Comentário que some da página final | todos (explicado no topo de `layout.html`) |
+
+## O que mudou por não ter JavaScript
+
+- **Agendar em duas idas ao servidor.** Primeiro um formulário GET (serviço, barbeiro e data, botão "Ver horários livres"); depois um POST com o horário. Os cartões são radio buttons dentro de `<label>`, pintados pelo CSS com `:has(:checked)`.
+- **Cancelar tem uma página de confirmação** (`cliente/cancelar.html`) no lugar da caixinha "Tem certeza?".
+- **A agenda do barbeiro se atualiza** com `<meta http-equiv="refresh" content="60">`.
+- **Clique duplo em "Confirmar" (CT14)** não é travado no navegador. Quem garante é o servidor: o `agendar` é `synchronized` e a RN06 recusa o segundo pedido do mesmo dia. Depois de todo POST, redirecione (`redirect:`), para que um F5 não reenvie o formulário.
+
+O telefone da barbearia que aparece quando faltam menos de 2 horas está escrito em `cliente/agendamentos.html`, como (62) 0000-0000. Troque pelo número real.

@@ -1,7 +1,9 @@
 /* =====================================================================
    ELEGANCE — folha de estilo única do site
    ---------------------------------------------------------------------
-   Todas as páginas usam este arquivo. Ele está dividido em blocos:
+   Fica em src/main/resources/static/css/estilo.css e todas as páginas
+   (templates do Thymeleaf) o carregam com th:href="@{/css/estilo.css}".
+   Ele está dividido em blocos:
 
      1. Variáveis (cores, fontes, raios)  -> mude aqui para mudar o site todo
      2. Base (body, links, títulos)
@@ -15,6 +17,7 @@
     10. Tela de agendar (opções, dias, horários, resumo)
     11. Área do barbeiro (linha do tempo e fila de encaixe)
     12. Utilitários pequenos
+    13. Ajustes para os formulários do Thymeleaf
 
    O site é só para computador (ERS v0.9, RNF03): por isso não há
    media queries para celular. A largura mínima pensada é 1280 px.
@@ -342,9 +345,10 @@ input[type="date"] {
   outline: none;
 }
 
-/* O JS coloca aria-invalid="true" no campo com erro.
-   O mesmo atributo serve ao leitor de tela e ao estilo. */
-.campo input[aria-invalid="true"] {
+/* Campo recusado pelo servidor. O Thymeleaf coloca a classe
+   "invalido" com th:errorclass (ou th:classappend) quando o
+   BindingResult tem erro naquele campo. */
+.campo .invalido {
   border: 1.5px solid var(--erro-borda);
 }
 
@@ -433,7 +437,7 @@ input[type="date"] {
   width: 100%;
 }
 
-/* Botão desativado: o JS usa isso para impedir clique duplo (RNF04) */
+/* Botão desativado (th:disabled): por exemplo "Chamar próximo" com a fila vazia */
 .botao:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -481,7 +485,8 @@ input[type="date"] {
 
 /* ---------------------------------------------------------------------
    7. AVISOS
-   Uma caixa de mensagem que o JS preenche. Quando está vazia, some.
+   Mensagens que o controller manda (sucesso, erro, info) e o
+   fragmento "avisos" mostra.
    --------------------------------------------------------------------- */
 .aviso {
   padding: 14px 16px;
@@ -740,8 +745,9 @@ input[type="date"] {
   gap: 12px;
 }
 
-/* Um cartão de opção. É um <button> de verdade, para funcionar
-   no teclado. aria-pressed diz se está escolhido. */
+/* Um cartão de opção: um <label> com um radio escondido dentro.
+   Clicar no cartão marca o radio (é o comportamento normal do label),
+   então funciona sem JavaScript e também pelo teclado (setas e Tab). */
 .opcao {
   padding: 16px;
   display: flex;
@@ -760,13 +766,18 @@ input[type="date"] {
   border-color: var(--borda-forte);
 }
 
-.opcao[aria-pressed="true"] {
+.opcao:has(input:checked) {
   border: 1.5px solid var(--dourado);
   background: var(--fundo-destaque);
 }
 
-.opcao:disabled {
-  cursor: default;
+/* :has() quer dizer "o cartão QUE TEM um radio marcado".
+   Assim o CSS pinta o cartão escolhido sem nenhuma linha de JS.
+   O mesmo vale para o anel de foco quando se navega com o teclado. */
+.opcao:has(input:focus-visible),
+.horario:has(input:focus-visible) {
+  outline: 2px solid var(--dourado-claro);
+  outline-offset: 2px;
 }
 
 .opcao__textos {
@@ -798,68 +809,20 @@ input[type="date"] {
   font-weight: 600;
 }
 
-.opcao[aria-pressed="true"] .avatar {
+.opcao:has(input:checked) .avatar {
   background: #3A3222;
   color: var(--dourado-claro);
 }
 
-/* Linha de dias: seta | 7 dias | seta */
-.dias {
+/* Linha do passo 3: campo de data + botão "Ver horários livres" */
+.linha-data {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-end;
+  gap: 16px;
 }
 
-.dias__lista {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.dia {
-  height: 68px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border-radius: 10px;
-  border: 1px solid var(--borda);
-  background: var(--fundo-cartao);
-  color: var(--texto);
-  font: inherit;
-  cursor: pointer;
-}
-
-.dia__semana {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--texto-apagado);
-}
-
-.dia__numero {
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.dia[aria-pressed="true"] {
-  border-color: var(--dourado);
-  background: var(--dourado);
-  color: var(--fundo);
-}
-
-.dia[aria-pressed="true"] .dia__semana {
-  color: var(--fundo);
-  font-weight: 600;
-}
-
-/* Dias fora do limite de 30 dias (RN02) */
-.dia:disabled {
-  border-style: dashed;
-  background: transparent;
-  color: var(--texto-fraco);
-  cursor: not-allowed;
+.linha-data .campo {
+  width: 240px;
 }
 
 /* Grade dos horários livres */
@@ -871,6 +834,9 @@ input[type="date"] {
 
 .horario {
   height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--raio);
   border: 1px solid var(--borda-forte);
   background: var(--fundo-cartao);
@@ -884,7 +850,7 @@ input[type="date"] {
   border-color: var(--dourado);
 }
 
-.horario[aria-pressed="true"] {
+.horario:has(input:checked) {
   border-color: var(--dourado);
   background: var(--dourado);
   color: var(--fundo);
@@ -1224,4 +1190,84 @@ input[type="date"] {
 /* Aviso solto no meio da página ganha um respiro embaixo */
 .conteudo > .aviso {
   margin-bottom: 24px;
+}
+
+
+/* ---------------------------------------------------------------------
+   13. AJUSTES PARA OS FORMULÁRIOS DO THYMELEAF
+   Sem JavaScript, cada ação é um <form method="post">. Estas regras
+   evitam que esses formulários quebrem o alinhamento.
+   --------------------------------------------------------------------- */
+
+/* Formulários que só têm um botão (Sair, Iniciar, Concluir...)
+   ficam na mesma linha dos vizinhos */
+.cabecalho__usuario form,
+.item-agenda__acoes form,
+.confirmacao__acoes form {
+  margin: 0;
+  display: inline-flex;
+}
+
+/* "Não compareceu" com a dica "libera às 11:25" embaixo */
+.item-agenda__acoes .form-falta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* <fieldset> agrupa os radios de cada passo. Tiramos a borda e o
+   espaço padrão do navegador; a <legend> vira o título do passo. */
+fieldset.passo {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+fieldset.passo legend {
+  padding: 0;
+  margin-bottom: 14px;
+}
+
+.agendar__escolhas {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+/* Bloco de avisos do fragmento "avisos" */
+.avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.avisos:empty {
+  display: none;
+}
+
+.aviso {
+  margin: 0;
+}
+
+/* Lista de detalhes na página de cancelar */
+.detalhes {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px 16px;
+}
+
+.detalhes dt {
+  color: var(--texto-apagado);
+}
+
+.detalhes dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Na página de agendar, o <main> é o contêiner das duas colunas */
+main.agendar {
+  max-width: 1180px;
 }
