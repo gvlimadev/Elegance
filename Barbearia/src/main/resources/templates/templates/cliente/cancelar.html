@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--/*
+  cliente/cancelar.html — CONFIRMAR CANCELAMENTO (UC05)
+  =====================================================================
+  Controller:  GET  /cliente/agendamentos/{id}/cancelar
+                    -> model.addAttribute("agendamento", ...); return "cliente/cancelar";
+               POST /cliente/agendamentos/{id}/cancelar
+                    -> cancela (confere RN04 de novo) e redirect:/cliente
+                       com flash "sucesso" ou "erro"
+
+  Atributos do Model:
+    usuario       quem está logado (cabeçalho)
+    agendamento   AgendamentoResponse que será cancelado
+
+  Por que uma página só para confirmar?
+  Sem JavaScript não existe a caixinha "Tem certeza?". A forma simples
+  de pedir confirmação é esta: o link "Cancelar" traz até aqui, e só o
+  botão desta página (um POST) cancela de verdade.
+
+  O QUE TORNA ISTO THYMELEAF:
+  - th:text com ${agendamento.campo} e #temporals.format
+  - th:action com variável no caminho: @{/.../{id}/cancelar(id=${...})}
+  =====================================================================
+*/-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Cancelar agendamento')}">
+  <meta charset="UTF-8">
+  <title>Cancelar agendamento · Elegance</title>
+  <link rel="stylesheet" href="../../static/css/estilo.css">
+</head>
+
+<body>
+  <header th:replace="~{fragments/layout :: cabecalho('agendamentos')}"></header>
+
+  <main class="conteudo">
+    <section class="confirmacao" aria-labelledby="titulo-cancelar">
+      <div class="filete" aria-hidden="true"></div>
+      <h1 id="titulo-cancelar" class="titulo">Cancelar este horário?</h1>
+
+      <dl class="detalhes">
+        <dt>Serviço</dt>
+        <dd th:text="${agendamento.nomeServico}">Corte de cabelo</dd>
+        <dt>Barbeiro</dt>
+        <dd th:text="${agendamento.nomeBarbeiro}">Carlos</dd>
+        <dt>Data</dt>
+        <dd th:text="${#temporals.format(agendamento.inicio, 'dd/MM/yyyy')}">03/12/2026</dd>
+        <dt>Horário</dt>
+        <dd th:text="|${#temporals.format(agendamento.inicio, 'HH:mm')} às ${#temporals.format(agendamento.fim, 'HH:mm')}|">10:00 às 10:30</dd>
+      </dl>
+
+      <p class="subtitulo">O horário fica livre para outra pessoa assim que você confirmar.</p>
+
+      <div class="confirmacao__acoes">
+        <!--/* Este formulário só tem o botão: o id do agendamento já está na URL */-->
+        <form th:action="@{/cliente/agendamentos/{id}/cancelar(id=${agendamento.id})}" method="post">
+          <button class="botao" type="submit">Sim, cancelar</button>
+        </form>
+        <a class="botao botao--neutro" th:href="@{/cliente}" href="agendamentos.html">Voltar</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
