@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 public class Barbeiro {
     private long id;
-    private String name;
+    private String nome;
     private String email;
     private String senhaHash;
     private List<DayOfWeek> diasDisponiveis;
