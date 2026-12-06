@@ -9,9 +9,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor  
 public class Cliente {
     private long id;
-    private String name;
+    private String nome;
     private String email;
     private String senhaHash;
+    private String phone;
 }
 
 

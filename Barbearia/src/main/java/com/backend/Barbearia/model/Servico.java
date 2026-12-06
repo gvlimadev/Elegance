@@ -8,9 +8,9 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Service {
+public class Servico {
     private long id;
-    private String name;
-    private double price;
-    private Duration duration;
+    private String nome;
+    private double preco;
+    private Duration duracaoMinutos;
 }

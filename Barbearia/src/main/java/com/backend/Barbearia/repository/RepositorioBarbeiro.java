@@ -12,7 +12,7 @@ import java.util.Optional;
 
 @Repository 
 public class RepositorioBarbeiro {
-    private final Map<Long, Barbeiro> porId = new HashMap<>();
+   
     private final Map<String, Barbeiro> porEmail = new HashMap<>();
     
     public RepositorioBarbeiro(PasswordEncoder encoder) {
@@ -25,17 +25,19 @@ public class RepositorioBarbeiro {
                 java.time.LocalTime.of(9, 0), java.time.LocalTime.of(18, 0)));                
     }
      private void adicionar(Barbeiro b) {
-        porId.put(b.getId(), b);
         porEmail.put(b.getEmail(), b);
-    }
-     public Optional<Barbeiro> buscarPorId(long id) {
-        return Optional.ofNullable(porId.get(id));
     }
     public Optional<Barbeiro> buscarPorEmail(String email) {
         return Optional.ofNullable(porEmail.get(email));
     }
+    public Optional<Barbeiro> buscarPorId(long id) {
+        for (Barbeiro b : porEmail.values()) {
+            if (b.getId() == id) return Optional.of(b);
+        }
+        return Optional.empty();
+    }
     public List<Barbeiro> listar() {
-        return new ArrayList<>(porId.values());
+        return new ArrayList<>(porEmail.values());
     }
 
 }

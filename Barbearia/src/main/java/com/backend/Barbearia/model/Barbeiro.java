@@ -10,7 +10,7 @@ import java.util.List;
 @Data 
 @NoArgsConstructor
 @AllArgsConstructor
-public class Barbeiro {
+public  class Barbeiro {
     private long id;
     private String nome;
     private String email;
