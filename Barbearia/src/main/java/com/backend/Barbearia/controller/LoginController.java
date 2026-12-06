@@ -24,7 +24,7 @@ public class LoginController {
     }
     @GetMapping("/")
     public String inicio() {
-        return "login";
+        return "redirect:/login";
     }
     @PostMapping("/login")
     public String entrar(@RequestParam String email,@RequestParam String senha, HttpSession session, Model model ){

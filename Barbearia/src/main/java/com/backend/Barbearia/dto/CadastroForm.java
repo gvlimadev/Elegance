@@ -12,7 +12,7 @@ public class CadastroForm {
     private String nome;
 
     @NotBlank (message = "Informe seu telefone.")
-    @Pattern (regexp = "\\(?[1-9][0-9]?\\)?\\s?9?[0-9]{4}-?[0-9]{4}",
+    @Pattern (regexp = "\\(?[1-9][0-9]\\)?\\s?9?[0-9]{4}-?[0-9]{4}",
     message = "Informe um telefone válido.")
     private String telefone;
 
@@ -21,6 +21,6 @@ public class CadastroForm {
     private String email;
 
     @NotBlank (message = "Informe sua senha.")
-    @Size (min = 6, max = 100, message = "A senha deve ter entre 6 e 100 caracteres.")
+    @Size (min = 8, max = 10, message = "A senha deve ter entre 8 caracteres.")
     private String senha;
 }

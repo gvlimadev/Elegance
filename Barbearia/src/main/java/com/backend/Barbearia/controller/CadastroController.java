@@ -27,7 +27,7 @@ public class CadastroController {
     }
 
     @PostMapping("/cadastro")
-    public String postMethodName(@Valid @ModelAttribute("cadastro") CadastroForm form, BindingResult erros, RedirectAttributes redirect) {
+    public String cadastrar(@Valid @ModelAttribute("cadastro") CadastroForm form, BindingResult erros, RedirectAttributes redirect) {
         if(erros.hasErrors()) return "cadastro";
         try {
             clienteService.cadastrar(form); 
@@ -35,7 +35,7 @@ public class CadastroController {
             erros.rejectValue("email","duplicado",e.getMessage());
             return "cadastro";
         }
-        redirect.addFlashAttribute("Parabens","Conta crida com sucesso!!");
+        redirect.addFlashAttribute("sucesso","Conta criada com sucesso!!");
         redirect.addFlashAttribute("email",form.getEmail());
         
         return "redirect:/login";
