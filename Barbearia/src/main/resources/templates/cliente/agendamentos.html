@@ -1,33 +1,5 @@
 <!DOCTYPE html>
-<!--/*
-  cliente/agendamentos.html — MEUS AGENDAMENTOS (UC04)
-  =====================================================================
-  Controller:  GET /cliente  -> return "cliente/agendamentos";
-  (o nome da view inclui a pasta: templates/cliente/agendamentos.html)
 
-  Atributos do Model:
-    usuario      nome e perfil de quem está logado (para o cabeçalho)
-    proximos     List<AgendamentoResponse>  futuros e ativos, do mais cedo ao mais tarde
-    anteriores   List<AgendamentoResponse>  o resto, do mais recente ao mais antigo
-    sucesso/erro String (flash), por exemplo "Agendamento cancelado."
-
-  Campos de AgendamentoResponse usados aqui:
-    id, nomeServico, nomeBarbeiro, inicio e fim (LocalDateTime),
-    status, podeAlterar (boolean, RN04: faltam 2 horas ou mais?)
-
-  Quem separa "próximos" de "anteriores" e calcula podeAlterar é o
-  backend: o template só mostra. Essa é a ideia do Thymeleaf: a lógica
-  fica no Java, o HTML só exibe o que recebeu.
-
-  O QUE TORNA ISTO THYMELEAF:
-  - th:each="ag : ${proximos}"  -> repete a tag para cada item da lista
-                                   (como o for (var ag : proximos) do Java)
-  - #temporals.format(data, 'padrão')  -> formata LocalDateTime
-  - #lists.isEmpty(lista)       -> testa se a lista está vazia
-  - th:unless                   -> o contrário do th:if
-  - @{/caminho/{id}/acao(id=${ag.id})}  -> URL com variável no meio
-  =====================================================================
-*/-->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
 <head th:replace="~{fragments/layout :: head('Meus agendamentos')}">
@@ -37,7 +9,7 @@
 </head>
 
 <body>
-  <!--/* Cabeçalho com o link "Meus agendamentos" destacado */-->
+
   <header th:replace="~{fragments/layout :: cabecalho('agendamentos')}"></header>
 
   <main class="conteudo">
@@ -51,70 +23,43 @@
 
     <div th:replace="~{fragments/layout :: avisos}"></div>
 
-    <!--/* ===================== PRÓXIMOS ===================== */-->
     <section class="secao" aria-labelledby="titulo-proximos">
       <h2 id="titulo-proximos" class="secao__titulo">Próximos</h2>
 
-      <!--/* Lista vazia (UC04, exceção 2a): mensagem + botão Agendar */-->
       <div class="vazio" th:if="${#lists.isEmpty(proximos)}">
         <p>Você não tem horários marcados.</p>
         <a class="botao" th:href="@{/cliente/agendar}" href="agendar.html">Agendar horário</a>
       </div>
 
-      <!--/*
-        th:each repete o <article> uma vez para cada agendamento.
-        Dentro dele, "ag" é o agendamento da vez.
-        O conteúdo de exemplo (Corte de cabelo, 03/12...) é só para ver o
-        arquivo aberto direto no navegador: o Thymeleaf troca tudo pelos
-        dados reais.
-      */-->
       <div class="lista" th:unless="${#lists.isEmpty(proximos)}">
         <article class="cartao-agendamento" th:each="ag : ${proximos}">
 
-          <!--/* Quadrado com dia e mês. 'dd' = dia com 2 dígitos; 'MMM' = mês abreviado */-->
           <div class="data-bloco">
             <span class="data-bloco__dia" th:text="${#temporals.format(ag.inicio, 'dd')}">03</span>
-            <!--/*
-              'MMM' = mês abreviado no idioma da aplicação ("dez.").
-              Para sair em português, coloque no application.properties:
-                spring.web.locale=pt_BR
-                spring.web.locale-resolver=fixed
-              #strings.replace tira o ponto e #strings.toUpperCase deixa em maiúsculas.
-            */-->
+
             <span class="data-bloco__mes" th:text="${#strings.toUpperCase(#strings.replace(#temporals.format(ag.inicio, 'MMM'), '.', ''))}">DEZ</span>
           </div>
 
           <div class="cartao-agendamento__info">
             <span class="cartao-agendamento__servico" th:text="${ag.nomeServico}">Corte de cabelo</span>
-            <!--/* 'EEE' = dia da semana abreviado (qui.), 'HH:mm' = hora e minuto */-->
+
             <span class="cartao-agendamento__detalhe"
                   th:text="|${#temporals.format(ag.inicio, 'EEE, dd/MM')}, ${#temporals.format(ag.inicio, 'HH:mm')} às ${#temporals.format(ag.fim, 'HH:mm')} · com ${ag.nomeBarbeiro}|">
               qui., 03/12, 10:00 às 10:30 · com Carlos
             </span>
           </div>
 
-          <!--/* Etiqueta de status (fragmento com parâmetro) */-->
           <span th:replace="~{fragments/layout :: status(${ag.status})}">Agendado</span>
 
-          <!--/* Pode alterar (faltam 2 horas ou mais): Remarcar e Cancelar */-->
           <div class="cartao-agendamento__acoes" th:if="${ag.podeAlterar}">
-            <!--/*
-              @{/cliente/agendamentos/{id}/remarcar(id=${ag.id})}
-              O {id} no caminho é trocado pelo valor entre parênteses.
-              Resultado: /cliente/agendamentos/7/remarcar
-            */-->
+
             <a class="botao botao--contorno botao--pequeno"
                th:href="@{/cliente/agendamentos/{id}/remarcar(id=${ag.id})}" href="agendar.html">Remarcar</a>
-            <!--/*
-              Cancelar leva a uma página de confirmação (UC05 passo 1:
-              "clica em Cancelar e confirma"). Sem JavaScript, confirmar
-              é isto: uma página a mais com o botão "Sim, cancelar".
-            */-->
+
             <a class="botao botao--neutro botao--pequeno"
                th:href="@{/cliente/agendamentos/{id}/cancelar(id=${ag.id})}" href="cancelar.html">Cancelar</a>
           </div>
 
-          <!--/* Faltam menos de 2 horas (UC05/UC06, exceção 2a): telefone da barbearia */-->
           <p class="cartao-agendamento__bloqueado" th:unless="${ag.podeAlterar}">
             Faltam menos de 2 horas. Para alterar, ligue para a barbearia: (62) 0000-0000
           </p>
@@ -122,8 +67,6 @@
       </div>
     </section>
 
-    <!--/* ===================== ANTERIORES ===================== */-->
-    <!--/* A seção inteira só aparece se houver algum agendamento anterior */-->
     <section class="secao" aria-labelledby="titulo-anteriores" th:unless="${#lists.isEmpty(anteriores)}">
       <h2 id="titulo-anteriores" class="secao__titulo secao__titulo--apagado">Anteriores</h2>
       <table class="tabela">
@@ -136,7 +79,7 @@
           </tr>
         </thead>
         <tbody>
-          <!--/* Uma linha <tr> por agendamento anterior */-->
+
           <tr th:each="ag : ${anteriores}">
             <td th:text="${#temporals.format(ag.inicio, 'dd/MM/yyyy, HH:mm')}">25/11/2026, 14:00</td>
             <td th:text="${ag.nomeServico}">Corte + barba</td>

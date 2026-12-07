@@ -1,31 +1,7 @@
 <!DOCTYPE html>
-<!--/*
-  login.html — TELA DE LOGIN (UC02)
-  =====================================================================
-  Controller:  GET  /login  -> return "login";
-               POST /login  -> confere e-mail e senha
-                               certo:  redirect:/cliente ou redirect:/barbeiro
-                               errado: devolve "login" de novo com "erro"
-  Atributos do Model que esta página usa (todos opcionais):
-    erro     String  "E-mail ou senha inválidos." (UC02, exceção 2a)
-    sucesso  String  "Conta criada! Agora é só entrar." (vem do cadastro)
-    email    String  para deixar o e-mail preenchido depois de um erro
 
-  Sem JavaScript: o formulário é enviado direto ao servidor (POST),
-  e quem decide para onde ir é o controller. A validação no navegador
-  é feita pelos atributos do HTML5 (required, type="email").
-
-  O QUE TORNA ISTO THYMELEAF (procure por "th:" no arquivo):
-  - xmlns:th no <html>
-  - th:replace  -> traz o <head> e os avisos do fragments/layout.html
-  - th:action   -> URL do formulário com @{...}
-  - th:value    -> valor do campo vindo do Model
-  - th:href     -> link com @{...}
-  =====================================================================
-*/-->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
-<!--/* Troca este <head> inteiro pelo fragmento "head" do layout, com o título "Entrar" */-->
 <head th:replace="~{fragments/layout :: head('Entrar')}">
   <meta charset="UTF-8">
   <title>Entrar · Elegance</title>
@@ -35,7 +11,6 @@
 <body>
   <div class="entrada">
 
-    <!--/* Coluna da esquerda: marca e frase */-->
     <aside class="entrada__apresentacao">
       <div class="logo">
         <span class="logo__marca" aria-hidden="true">E</span>
@@ -51,31 +26,19 @@
       <p class="entrada__rodape">Barbearia Elegance</p>
     </aside>
 
-    <!--/* Coluna da direita: formulário */-->
     <main class="entrada__formulario">
-      <!--/*
-        th:action="@{/login}" vira action="/login".
-        method="post": os dados vão no corpo da requisição, não na URL
-        (senha na URL ficaria no histórico do navegador).
-        No controller: @PostMapping("/login") com @RequestParam email e senha.
-      */-->
+
       <form th:action="@{/login}" method="post">
         <div>
           <h2>Entrar</h2>
           <p class="subtitulo">Use seu e-mail e senha.</p>
         </div>
 
-        <!--/* Mensagens de sucesso/erro vindas do controller */-->
         <div th:replace="~{fragments/layout :: avisos}"></div>
 
         <div class="campo">
           <label for="email">E-mail</label>
-          <!--/*
-            type="email" + required: o navegador já bloqueia o envio se o
-            campo estiver vazio ou sem formato de e-mail (validação HTML5).
-            th:value="${email}" preenche o campo se o controller mandou
-            o e-mail de volta (depois de um erro ou vindo do cadastro).
-          */-->
+
           <input id="email" name="email" type="email" autocomplete="email"
                  placeholder="nome@email.com" required
                  th:value="${email}">
@@ -83,7 +46,7 @@
 
         <div class="campo">
           <label for="senha">Senha</label>
-          <!--/* A senha nunca volta preenchida, por segurança. */-->
+
           <input id="senha" name="senha" type="password" autocomplete="current-password" required>
         </div>
 

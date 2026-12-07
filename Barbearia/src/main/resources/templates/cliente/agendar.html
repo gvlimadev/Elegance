@@ -1,53 +1,5 @@
 <!DOCTYPE html>
-<!--/*
-  cliente/agendar.html — AGENDAR (UC03) e REMARCAR (UC06)
-  =====================================================================
-  A mesma página serve para os dois casos. Sem JavaScript, a escolha
-  acontece em duas idas ao servidor:
 
-    1ª (GET):  o cliente marca serviço, barbeiro e data e clica em
-               "Ver horários livres". O formulário manda isso na URL:
-               /cliente/agendar?servicoId=1&barbeiroId=2&data=2026-12-05
-               O controller calcula os horários livres e devolve a página.
-    2ª (POST): o cliente marca um horário e clica em "Confirmar".
-
-  Controller (agendar):
-    GET  /cliente/agendar   @RequestParam(required = false) servicoId, barbeiroId, data
-                            -> return "cliente/agendar";
-    POST /cliente/agendar   servicoId, barbeiroId, data, hora
-                            -> certo: redirect:/cliente (flash "sucesso")
-                            -> 409:   volta para "cliente/agendar" com "erro"
-                                      e os horários recalculados (UC03, 4a)
-  Controller (remarcar):
-    GET  /cliente/agendamentos/{id}/remarcar   barbeiroId, data (opcionais)
-                            -> mesmo template, com "remarcando" preenchido
-    POST /cliente/agendamentos/{id}/remarcar   barbeiroId, data, hora
-                            -> redirect:/cliente (flash "sucesso")
-
-  Atributos do Model:
-    usuario            quem está logado
-    servicos           List<Servico>   (id, nome, duracaoMinutos, preco)
-    barbeiros          List<Barbeiro>  (id, nome)
-    servicoId          Long  escolhido (ou null)
-    barbeiroId         Long  escolhido (ou null)
-    data               LocalDate escolhida (o controller usa hoje se vier vazia)
-    hoje, limite       LocalDate  hoje e hoje + 30 dias (RN02)
-    servicoEscolhido   Servico  (ou null) para o resumo
-    barbeiroEscolhido  Barbeiro (ou null) para o resumo
-    horarios           List<LocalTime> livres; null se ainda falta escolher algo
-    remarcando         AgendamentoResponse; null quando é agendamento novo
-    erro               String (opcional)
-    ofertaRemarcar     boolean: true quando o erro é "já tem agendamento
-                       neste dia" (RN06), para mostrar o link de remarcar
-
-  O QUE TORNA ISTO THYMELEAF:
-  - th:each com radio buttons e th:checked para marcar o escolhido
-  - th:value, th:id, th:for montados com o id de cada item
-  - th:attr para min e max do campo de data
-  - th:action com escolha entre duas URLs (operador ? :)
-  - ${#lists.isEmpty(...)}, #temporals.format, #numbers.formatDecimal
-  =====================================================================
-*/-->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
 <head th:replace="~{fragments/layout :: head('Agendar horário')}">
@@ -63,66 +15,38 @@
 
     <div class="agendar__passos">
       <div>
-        <!--/*
-          th:text com "? :" escolhe o título.
-          ${remarcando != null} é verdadeiro quando o controller mandou
-          o agendamento antigo, ou seja, estamos remarcando.
-        */-->
+
         <h1 class="titulo" th:text="${remarcando != null} ? 'Remarcar horário' : 'Agendar horário'">Agendar horário</h1>
 
-        <!--/* th:if: este parágrafo só existe no modo remarcar */-->
         <p class="subtitulo" th:if="${remarcando != null}"
            th:text="|Horário atual: ${#temporals.format(remarcando.inicio, 'dd/MM')} às ${#temporals.format(remarcando.inicio, 'HH:mm')} com ${remarcando.nomeBarbeiro}. Escolha o novo barbeiro, data ou horário.|">
           Horário atual: 03/12 às 10:00 com Carlos.
         </p>
       </div>
 
-      <!--/* Erros e avisos */-->
       <div th:replace="~{fragments/layout :: avisos}"></div>
-      <!--/* RN06 (UC03, 4b): já tem agendamento no dia, oferece remarcar */-->
+
       <p class="aviso aviso--info" th:if="${ofertaRemarcar}">
         Para trocar de horário, <a th:href="@{/cliente}" href="agendamentos.html">remarque o agendamento que você já tem</a>.
       </p>
 
-      <!--/* ===============================================================
-           FORMULÁRIO 1 (GET): serviço, barbeiro e data
-           ===============================================================
-           method="get" põe os campos na URL. É o certo aqui, porque só
-           estamos CONSULTANDO horários, nada é gravado.
-           th:action escolhe a URL: no modo remarcar, a do agendamento antigo.
-      */-->
       <form class="agendar__escolhas" method="get"
             th:action="${remarcando != null} ? @{/cliente/agendamentos/{id}/remarcar(id=${remarcando.id})} : @{/cliente/agendar}">
 
-        <!--/* ---------- Passo 1: serviço ---------- */-->
         <fieldset class="passo">
           <legend class="passo__titulo"><span class="passo__numero">1.</span> Serviço</legend>
 
-          <!--/* No modo remarcar o serviço não muda: só mostramos qual é */-->
           <p class="passo__nota" th:if="${remarcando != null}"
              th:text="|${remarcando.nomeServico} (o serviço continua o mesmo na remarcação)|">Corte de cabelo</p>
 
           <div class="grade-opcoes" th:if="${remarcando == null}">
-            <!--/*
-              Cada serviço é um radio dentro de um <label>.
-              Clicar em qualquer parte do cartão marca o radio, porque
-              o <label> envolve o <input>. O CSS esconde a bolinha e
-              pinta o cartão escolhido (seletor :has(:checked)).
 
-              th:each="s : ${servicos}"  -> um cartão por serviço
-              th:value="${s.id}"         -> o que vai na URL: servicoId=1
-              th:checked                 -> marca o que já estava escolhido
-            */-->
             <label class="opcao" th:each="s : ${servicos}">
               <input type="radio" name="servicoId" class="so-leitor" required
                      th:value="${s.id}" th:checked="${s.id == servicoId}">
               <span class="opcao__textos">
                 <span class="opcao__nome" th:text="${s.nome}">Corte de cabelo</span>
-                <!--/*
-                  #numbers.formatDecimal(valor, mínimo de dígitos inteiros,
-                  separador de milhar, casas decimais, separador decimal)
-                  35 -> "35,00"
-                */-->
+
                 <span class="opcao__detalhe"
                       th:text="|${s.duracaoMinutos} min · R$ ${#numbers.formatDecimal(s.preco, 1, 'POINT', 2, 'COMMA')}|">30 min · R$ 40,00</span>
               </span>
@@ -130,33 +54,25 @@
           </div>
         </fieldset>
 
-        <!--/* ---------- Passo 2: barbeiro ---------- */-->
         <fieldset class="passo">
           <legend class="passo__titulo"><span class="passo__numero">2.</span> Barbeiro</legend>
           <div class="grade-opcoes">
             <label class="opcao" th:each="b : ${barbeiros}">
               <input type="radio" name="barbeiroId" class="so-leitor" required
                      th:value="${b.id}" th:checked="${b.id == barbeiroId}">
-              <!--/* #strings.substring pega a primeira letra do nome para o círculo */-->
+
               <span class="avatar" aria-hidden="true" th:text="${#strings.substring(b.nome, 0, 1)}">C</span>
               <span class="opcao__nome" th:text="${b.nome}">Carlos</span>
             </label>
           </div>
         </fieldset>
 
-        <!--/* ---------- Passo 3: data ---------- */-->
         <fieldset class="passo">
           <legend class="passo__titulo"><span class="passo__numero">3.</span> Data</legend>
           <div class="linha-data">
             <div class="campo">
               <label for="data">Dia do atendimento</label>
-              <!--/*
-                type="date" abre o calendário do navegador.
-                min e max bloqueiam datas passadas e além de 30 dias (RN02, RNF04).
-                th:attr escreve os dois de uma vez, com valores do Model.
-                Um LocalDate vira texto no formato "2026-12-05", que é
-                exatamente o formato que o input date usa.
-              */-->
+
               <input type="date" id="data" name="data" required
                      th:value="${data}"
                      th:attr="min=${hoje},max=${limite}">
@@ -167,11 +83,6 @@
         </fieldset>
       </form>
 
-      <!--/* ===============================================================
-           FORMULÁRIO 2 (POST): o horário
-           Só aparece depois que o controller calculou os horários
-           (horarios != null).
-           =============================================================== */-->
       <form id="form-horario" class="passo" method="post"
             th:if="${horarios != null}"
             th:action="${remarcando != null} ? @{/cliente/agendamentos/{id}/remarcar(id=${remarcando.id})} : @{/cliente/agendar}">
@@ -184,20 +95,14 @@
           </span>
         </div>
 
-        <!--/*
-          type="hidden": campos invisíveis que repetem o que foi escolhido
-          no formulário 1, para o POST chegar com tudo de que precisa.
-        */-->
         <input type="hidden" name="servicoId" th:value="${servicoId}">
         <input type="hidden" name="barbeiroId" th:value="${barbeiroId}">
         <input type="hidden" name="data" th:value="${data}">
 
-        <!--/* Nenhum horário livre (UC03, exceção 2a) */-->
         <p class="vazio" th:if="${#lists.isEmpty(horarios)}">
           Nenhum horário livre nesse dia. Escolha outra data ou outro barbeiro.
         </p>
 
-        <!--/* Um radio por horário livre. 'HH:mm' formata o LocalTime: 09:30 */-->
         <div class="horarios" th:unless="${#lists.isEmpty(horarios)}">
           <label class="horario" th:each="h : ${horarios}">
             <input type="radio" name="hora" class="so-leitor" required
@@ -209,14 +114,13 @@
       </form>
     </div>
 
-    <!--/* ===================== RESUMO ===================== */-->
     <aside class="resumo" aria-labelledby="titulo-resumo">
       <h2 id="titulo-resumo">Resumo</h2>
       <div class="filete" aria-hidden="true"></div>
 
       <dl>
         <dt>Serviço</dt>
-        <!--/* O "?:" (Elvis) mostra o texto da direita quando a esquerda é null */-->
+
         <dd th:text="${servicoEscolhido?.nome} ?: '—'">Corte de cabelo</dd>
         <dt>Barbeiro</dt>
         <dd th:text="${barbeiroEscolhido?.nome} ?: '—'">Carlos</dd>
@@ -232,16 +136,6 @@
               th:text="${servicoEscolhido != null} ? |R$ ${#numbers.formatDecimal(servicoEscolhido.preco, 1, 'POINT', 2, 'COMMA')}| : '—'">R$ 40,00</span>
       </div>
 
-      <!--/*
-        form="form-horario": o botão fica aqui no resumo, mas envia o
-        formulário 2, que está em outro lugar da página. É um atributo
-        do HTML, não precisa de JavaScript.
-        Só aparece quando há horários para escolher.
-
-        Clique duplo (CT14): sem JavaScript não dá para travar o botão no
-        navegador. Quem garante é o servidor: o agendar é synchronized e
-        a RN06 recusa o segundo pedido do mesmo dia.
-      */-->
       <button class="botao botao--largo" type="submit" form="form-horario"
               th:if="${horarios != null and !#lists.isEmpty(horarios)}"
               th:text="${remarcando != null} ? 'Confirmar remarcação' : 'Confirmar agendamento'">

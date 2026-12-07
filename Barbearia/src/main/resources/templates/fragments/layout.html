@@ -1,74 +1,22 @@
 <!DOCTYPE html>
-<!--/*
-  fragments/layout.html — PEDAÇOS REUTILIZÁVEIS (fragmentos)
-  =====================================================================
-  Este arquivo não é uma página: nenhum controller devolve "fragments/layout".
-  Ele guarda pedaços de HTML que as páginas copiam para dentro de si,
-  para não repetir o mesmo cabeçalho em todas.
 
-  O QUE TORNA ISTO THYMELEAF:
-  - xmlns:th="http://www.thymeleaf.org"  -> declara o prefixo "th:".
-    Sem essa linha o HTML funciona igual, mas a IDE marca os th:* como
-    erro. É ela que diz "este arquivo é um template Thymeleaf".
-  - th:fragment="nome(parametros)"  -> dá nome a um pedaço do HTML.
-    Outra página pega o pedaço com:
-        th:replace="~{fragments/layout :: nome(valores)}"
-    ~{arquivo :: fragmento} é a sintaxe de "expressão de fragmento".
-    O caminho do arquivo é relativo a src/main/resources/templates
-    e vai sem o .html.
-
-  SOBRE OS COMENTÁRIOS DESTES ARQUIVOS:
-  Eles abrem com  < ! - - / *  e fecham com  * / - - >  (sem os espaços;
-  escrito separado aqui porque, junto, fecharia este comentário).
-  Esse formato é um "comentário do Thymeleaf": ele some quando o
-  servidor monta a página, então quem abre o site não vê estas
-  explicações no "Exibir código-fonte". Aberto direto no navegador
-  (sem servidor), continua sendo um comentário normal.
-  =====================================================================
-*/-->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
-<!--/* =====================================================================
-     FRAGMENTO 1: <head> de todas as páginas
-     Uso:  <head th:replace="~{fragments/layout :: head('Entrar')}"></head>
-     ===================================================================== */-->
 <head th:fragment="head(titulo)">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!--/*
-    th:text troca o texto da tag pelo resultado da expressão.
-    |...| é "substituição literal": junta texto fixo com variáveis,
-    sem precisar de + ' ' +. Aqui vira, por exemplo, "Entrar · Elegance".
-  */-->
   <title th:text="|${titulo} · Elegance|">Elegance</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!--/*
-    @{...} é a "expressão de link" do Thymeleaf. Ela monta a URL certa
-    a partir da raiz da aplicação. /css/estilo.css aponta para
-    src/main/resources/static/css/estilo.css.
-    O href normal fica junto para o arquivo abrir direto no navegador
-    (sem servidor) quando você quiser só ver o visual.
-  */-->
   <link rel="stylesheet" href="../../static/css/estilo.css" th:href="@{/css/estilo.css}">
 </head>
 
 <body>
 
-<!--/* =====================================================================
-     FRAGMENTO 2: cabeçalho das áreas logadas
-     Parâmetro "ativo": qual link do menu fica destacado.
-       'agendamentos' ou 'agendar' (cliente), 'agenda' (barbeiro).
-     Uso:  <header th:replace="~{fragments/layout :: cabecalho('agendar')}"></header>
-
-     Precisa do atributo "usuario" no Model (nome e perfil de quem está
-     logado). Dica: um @ControllerAdvice com @ModelAttribute("usuario")
-     coloca isso em todas as páginas de uma vez.
-     ===================================================================== */-->
 <header class="cabecalho" th:fragment="cabecalho(ativo)">
   <div class="cabecalho__esquerda">
     <a class="logo" th:href="@{/}">
@@ -76,18 +24,8 @@
       <span class="logo__nome">ELEGANCE</span>
     </a>
 
-    <!--/*
-      th:if mostra a tag só se a condição for verdadeira.
-      Se for falsa, a tag inteira (com o que tem dentro) some do HTML.
-      ${usuario.perfil} lê usuario.getPerfil() no Java. A comparação
-      com 'CLIENTE' funciona tanto se perfil for String quanto enum.
-    */-->
     <nav class="menu" aria-label="Menu do cliente" th:if="${usuario.perfil.toString() == 'CLIENTE'}">
-      <!--/*
-        th:attr coloca um atributo calculado. Aqui: aria-current="page"
-        só no link da página atual. O operador "? :" é o if/else curto.
-        Quando o valor é null, o Thymeleaf não escreve o atributo.
-      */-->
+
       <a th:href="@{/cliente}" th:attr="aria-current=${ativo == 'agendamentos'} ? 'page' : null">Meus agendamentos</a>
       <a th:href="@{/cliente/agendar}" th:attr="aria-current=${ativo == 'agendar'} ? 'page' : null">Agendar</a>
     </nav>
@@ -98,56 +36,26 @@
   </div>
 
   <div class="cabecalho__usuario">
-    <!--/*
-      th:switch / th:case funciona como o switch do Java:
-      mostra só o <span> cujo caso combina.
-    */-->
+
     <th:block th:switch="${usuario.perfil.toString()}">
       <span th:case="'BARBEIRO'" th:text="|${usuario.nome} · Barbeiro|">Carlos · Barbeiro</span>
       <span th:case="*" th:text="|Olá, ${usuario.nome}|">Olá, João</span>
     </th:block>
 
-    <!--/*
-      Sair é um formulário POST, não um link.
-      Motivo: um GET que muda estado (encerrar a sessão) pode ser
-      disparado sem querer por pré-carregamento do navegador.
-      O controller faz session.invalidate() e redireciona para /login.
-    */-->
     <form th:action="@{/logout}" method="post">
       <button class="botao-link" type="submit">Sair</button>
     </form>
   </div>
 </header>
 
-
-<!--/* =====================================================================
-     FRAGMENTO 3: avisos (mensagens de sucesso, erro e informação)
-     Mostra os atributos "sucesso", "erro" e "info" do Model, se existirem.
-     Normalmente eles chegam por redirectAttributes.addFlashAttribute(...),
-     que guarda a mensagem só até a próxima página.
-     Uso:  <div th:replace="~{fragments/layout :: avisos}"></div>
-     ===================================================================== */-->
 <div th:fragment="avisos" class="avisos"
      th:if="${sucesso != null or erro != null or info != null}">
-  <!--/*
-    role="status" faz o leitor de tela anunciar a mensagem.
-    Se ${sucesso} for null ou vazio, o th:if remove a div.
-  */-->
+
   <p class="aviso aviso--sucesso" role="status" th:if="${sucesso}" th:text="${sucesso}">Deu certo.</p>
   <p class="aviso aviso--erro" role="alert" th:if="${erro}" th:text="${erro}">Algo deu errado.</p>
   <p class="aviso aviso--info" role="status" th:if="${info}" th:text="${info}">Informação.</p>
 </div>
 
-
-<!--/* =====================================================================
-     FRAGMENTO 4: etiqueta colorida de status
-     Recebe o status do agendamento (enum StatusAgendamento ou String).
-     Uso:  <span th:replace="~{fragments/layout :: status(${ag.status})}"></span>
-
-     th:classappend ACRESCENTA uma classe às que já existem (class="etiqueta").
-     Resultado, por exemplo: class="etiqueta etiqueta--CONCLUIDO".
-     O CSS tem uma cor para cada uma dessas classes.
-     ===================================================================== */-->
 <span th:fragment="status(status)"
       class="etiqueta"
       th:classappend="|etiqueta--${status}|"

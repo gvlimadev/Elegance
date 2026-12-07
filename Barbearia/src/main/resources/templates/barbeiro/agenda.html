@@ -1,48 +1,5 @@
 <!DOCTYPE html>
-<!--/*
-  barbeiro/agenda.html — ÁREA DO BARBEIRO
-  Casos de uso: UC07 (agenda do dia), UC08 (fila de encaixe),
-                UC09 (iniciar/concluir), UC10 (registrar falta)
-  =====================================================================
-  Controller:
-    GET  /barbeiro?data=2026-12-05     -> return "barbeiro/agenda";  (sem data = hoje)
-    POST /barbeiro/agendamentos/{id}/iniciar   -> redirect:/barbeiro
-    POST /barbeiro/agendamentos/{id}/concluir  -> redirect:/barbeiro
-    POST /barbeiro/agendamentos/{id}/falta     -> redirect:/barbeiro
-    POST /barbeiro/fila                (nomeCliente, servicoId) -> redirect:/barbeiro
-    POST /barbeiro/fila/chamar         -> redirect:/barbeiro
-  Cada POST manda a mensagem por flash: "sucesso", "erro" ou "info".
-  Exemplo de "info" depois de concluir com gente na fila (UC09 passo 2):
-    "Atendimento concluído. Há 2 pessoas na fila: chame o próximo."
 
-  Atributos do Model:
-    usuario   quem está logado
-    data      LocalDate do dia mostrado
-    ehHoje    boolean: as ações (iniciar, fila...) só aparecem no dia de hoje
-    agora     LocalDateTime de agora, para a regra dos 10 minutos (RN05)
-    itens     List<ItemAgenda>, já em ordem de horário, misturando
-              agendamentos e intervalos livres. Cada ItemAgenda tem:
-                livre          boolean (true = intervalo livre)
-                inicio, fim    LocalDateTime
-                minutosLivres  long, tamanho do intervalo (só quando livre)
-                agendamento    AgendamentoResponse (null quando livre)
-    fila      List com nomeCliente, nomeServico e chegada (LocalDateTime)
-    servicos  List<Servico> para o select de "Adicionar à fila"
-    encaixe   EncaixeForm (nomeCliente, servicoId) para o th:object
-
-  Sem JavaScript, como a página se atualiza?
-  A <meta http-equiv="refresh"> abaixo recarrega a página a cada 60 s.
-  Assim a fila e o botão "Não compareceu" acompanham o relógio.
-
-  O QUE TORNA ISTO THYMELEAF:
-  - th:each para a agenda e para a fila (com iterStat para a posição)
-  - th:block: uma "tag fantasma" que agrupa coisas sem aparecer no HTML
-  - th:classappend para mudar a cor conforme o status
-  - th:href com parâmetro de consulta: @{/barbeiro(data=${...})}
-  - th:object / th:field no formulário de encaixe
-  - chamadas de método Java dentro de ${...}: data.minusDays(1), isBefore(...)
-  =====================================================================
-*/-->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
 <head th:replace="~{fragments/layout :: head('Agenda do dia')}">
@@ -52,40 +9,29 @@
 </head>
 
 <body>
-  <!--/*
-    Recarrega a página a cada 60 segundos, mas só na agenda de hoje.
-    th:if dentro do <body> funciona: o navegador respeita essa meta
-    mesmo fora do <head>.
-  */-->
+
   <meta http-equiv="refresh" content="60" th:if="${ehHoje}">
 
   <header th:replace="~{fragments/layout :: cabecalho('agenda')}"></header>
 
   <main class="conteudo barbeiro">
 
-    <!--/* ===================== AGENDA ===================== */-->
     <section class="barbeiro__agenda" aria-labelledby="titulo-agenda">
       <div class="topo-pagina">
         <div>
           <h1 id="titulo-agenda" class="titulo">Agenda do dia</h1>
-          <!--/* 'EEEE, d 'de' MMMM' -> "sábado, 5 de dezembro". O texto entre aspas simples sai literal. */-->
+
           <p class="subtitulo">
             <span th:text="${#temporals.format(data, 'EEEE, d ''de'' MMMM ''de'' yyyy')}">sábado, 5 de dezembro de 2026</span>
             <span th:if="${ehHoje}"> · hoje</span>
           </p>
         </div>
 
-        <!--/*
-          Navegação entre dias (UC07, fluxo alternativo 1a).
-          @{/barbeiro(data=${data.minusDays(1)})} monta /barbeiro?data=2026-12-04.
-          data.minusDays(1) é um método do LocalDate do Java, chamado
-          direto no template.
-        */-->
         <div class="navegar-data">
           <a class="botao-icone" aria-label="Dia anterior" th:href="@{/barbeiro(data=${data.minusDays(1)})}" href="#">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
           </a>
-          <!--/* Escolher uma data qualquer: formulário GET com o campo data */-->
+
           <form class="navegar-data" th:action="@{/barbeiro}" method="get">
             <label for="data-agenda" class="so-leitor">Data da agenda</label>
             <input id="data-agenda" type="date" name="data" th:value="${data}" required>
@@ -100,38 +46,22 @@
 
       <div th:replace="~{fragments/layout :: avisos}"></div>
 
-      <!--/* Dia sem agendamentos (UC07, exceção 2a) */-->
       <div class="vazio" th:if="${#lists.isEmpty(itens)}">
         <p>Agenda livre.</p>
         <p class="passo__nota">Nenhum agendamento para este dia.</p>
       </div>
 
       <div class="linha-tempo" th:unless="${#lists.isEmpty(itens)}">
-        <!--/*
-          th:block não vira tag nenhuma no HTML final: serve só para
-          carregar o th:each. Dentro dele, cada item vira OU um intervalo
-          livre OU um agendamento, conforme item.livre.
-        */-->
+
         <th:block th:each="item : ${itens}">
 
-          <!--/* ---------- Intervalo livre ---------- */-->
           <div class="item-agenda item-agenda--livre" th:if="${item.livre}">
             <span class="item-agenda__hora"
                   th:text="|${#temporals.format(item.inicio, 'HH:mm')} – ${#temporals.format(item.fim, 'HH:mm')}|">10:30 – 11:15</span>
-            <!--/*
-              T(java.time.Duration) seria o jeito "Java" de calcular minutos,
-              mas o Thymeleaf 3.1 bloqueia T(...) por segurança. Por isso
-              o ItemAgenda pode trazer um campo pronto "minutosLivres".
-            */-->
+
             <span th:text="|Intervalo livre · ${item.minutosLivres} min|">Intervalo livre · 45 min</span>
           </div>
 
-          <!--/* ---------- Agendamento ---------- */-->
-          <!--/*
-            th:with cria uma variável local "ag" para encurtar
-            item.agendamento nas linhas de baixo.
-            th:classappend acrescenta item-agenda--CONCLUIDO, --EM_ATENDIMENTO...
-          */-->
           <article class="item-agenda" th:unless="${item.livre}"
                    th:with="ag=${item.agendamento}"
                    th:classappend="|item-agenda--${ag.status}|">
@@ -146,25 +76,13 @@
             <span class="etiqueta etiqueta--ENCAIXE" th:if="${ag.encaixe}">Encaixe</span>
             <span th:replace="~{fragments/layout :: status(${ag.status})}">Agendado</span>
 
-            <!--/* Ações só no dia de hoje */-->
             <div class="item-agenda__acoes" th:if="${ehHoje}">
 
-              <!--/*
-                AGENDADO -> Iniciar + Não compareceu
-                Cada botão é um formulário POST pequeno, com a ação na URL.
-                ${ag.status.toString() == 'AGENDADO'} funciona com enum ou String.
-              */-->
               <th:block th:if="${ag.status.toString() == 'AGENDADO'}">
                 <form th:action="@{/barbeiro/agendamentos/{id}/iniciar(id=${ag.id})}" method="post">
                   <button class="botao botao--pequeno" type="submit">Iniciar</button>
                 </form>
 
-                <!--/*
-                  RN05: "Não compareceu" só depois de 10 minutos do início.
-                  ag.inicio.plusMinutes(10).isAfter(agora) -> ainda é cedo.
-                  Cedo: botão desativado + hora em que libera.
-                  O servidor confere de novo (CT11).
-                */-->
                 <form th:action="@{/barbeiro/agendamentos/{id}/falta(id=${ag.id})}" method="post" class="form-falta">
                   <button class="botao botao--neutro botao--pequeno" type="submit"
                           th:disabled="${ag.inicio.plusMinutes(10).isAfter(agora)}">Não compareceu</button>
@@ -173,7 +91,6 @@
                 </form>
               </th:block>
 
-              <!--/* EM_ATENDIMENTO -> Concluir */-->
               <form th:if="${ag.status.toString() == 'EM_ATENDIMENTO'}"
                     th:action="@{/barbeiro/agendamentos/{id}/concluir(id=${ag.id})}" method="post">
                 <button class="botao botao--pequeno" type="submit">Concluir</button>
@@ -184,22 +101,17 @@
       </div>
     </section>
 
-    <!--/* ===================== FILA DE ENCAIXE ===================== */-->
     <aside class="barbeiro__lateral">
       <section class="caixa caixa--dourada" aria-labelledby="titulo-fila">
         <div class="caixa__cabeca">
           <h2 id="titulo-fila" class="caixa__titulo">Fila de encaixe</h2>
-          <!--/* #lists.size conta os itens */-->
+
           <span class="etiqueta etiqueta--AGENDADO" th:text="|${#lists.size(fila)} na fila|">2 na fila</span>
         </div>
 
-        <!--/* <ol> porque a ordem importa: é uma fila (FIFO) */-->
         <ol class="fila">
           <li class="fila__vazia" th:if="${#lists.isEmpty(fila)}">Ninguém aguardando.</li>
-          <!--/*
-            "pessoa, stat : ${fila}"  -> stat é a variável de status do laço.
-            stat.count dá a posição começando em 1 (stat.index começa em 0).
-          */-->
+
           <li class="fila__item" th:each="pessoa, stat : ${fila}">
             <span class="fila__posicao" th:text="${stat.count}">1</span>
             <div class="fila__textos">
@@ -211,7 +123,6 @@
           </li>
         </ol>
 
-        <!--/* Chamar o primeiro da fila (UC08, passos 3 a 6). Desativado se a fila está vazia ou não é hoje. */-->
         <form th:action="@{/barbeiro/fila/chamar}" method="post">
           <button class="botao botao--largo" type="submit"
                   th:disabled="${#lists.isEmpty(fila) or !ehHoje}">Chamar próximo</button>
@@ -219,11 +130,6 @@
         <p class="passo__nota">O próximo só é chamado se o serviço dele couber no intervalo livre até o próximo agendamento.</p>
       </section>
 
-      <!--/*
-        Incluir quem chegou sem horário (UC08, passos 1 e 2).
-        th:object="${encaixe}" + th:field, como no cadastro.
-        Se o servidor recusar (@Valid), a página volta com th:errors.
-      */-->
       <form class="caixa" th:action="@{/barbeiro/fila}" th:object="${encaixe}" method="post" th:if="${ehHoje}">
         <h2 class="caixa__subtitulo">Adicionar à fila</h2>
 
@@ -235,10 +141,7 @@
 
         <div class="campo campo--compacto">
           <label for="servicoId">Serviço</label>
-          <!--/*
-            th:field num <select> marca sozinho a opção igual ao valor do campo.
-            Cada <option> vem do th:each sobre os serviços.
-          */-->
+
           <select th:field="*{servicoId}" required>
             <option value="">Escolha o serviço</option>
             <option th:each="s : ${servicos}" th:value="${s.id}"

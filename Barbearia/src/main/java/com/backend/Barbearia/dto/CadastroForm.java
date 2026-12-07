@@ -21,6 +21,6 @@ public class CadastroForm {
     private String email;
 
     @NotBlank (message = "Informe sua senha.")
-    @Size (min = 8, max = 10, message = "A senha deve ter entre 8 caracteres.")
+    @Size (min = 8, message = "A senha deve ter entre 8 caracteres.")
     private String senha;
 }

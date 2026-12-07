@@ -1,36 +1,5 @@
 <!DOCTYPE html>
-<!--/*
-  cadastro.html — CADASTRO DO CLIENTE (UC01)
-  =====================================================================
-  Controller:  GET  /cadastro -> model.addAttribute("cadastro", new CadastroForm());
-                                 return "cadastro";
-               POST /cadastro -> @Valid @ModelAttribute("cadastro") CadastroForm form,
-                                 BindingResult erros
-                  - erros.hasErrors()  -> return "cadastro"; (a página volta com as mensagens)
-                  - e-mail já existe   -> erros.rejectValue("email", "duplicado",
-                                            "Este e-mail já tem cadastro."); return "cadastro";
-                  - tudo certo         -> redirect:/login (com flash "sucesso")
 
-  Atributos do Model:
-    cadastro  CadastroForm  campos nome, telefone, email, senha (com getters/setters)
-
-  Validação em duas camadas (RNF04):
-  1. No navegador, pelo HTML5: required, type="email", minlength, pattern.
-  2. No servidor, pelas anotações do CadastroForm (@NotBlank, @Email,
-     @Size(min = 8), @Pattern). As mensagens dessas anotações aparecem
-     embaixo de cada campo graças ao th:errors. A camada 2 vale mesmo
-     se alguém tirar os atributos do HTML pelo F12 (teste CT13).
-
-  O QUE TORNA ISTO THYMELEAF:
-  - th:object="${cadastro}" no <form>: "este formulário edita o objeto cadastro"
-  - th:field="*{nome}": liga o input ao campo nome do objeto.
-      *{...} é a "expressão de seleção": lê o campo DO OBJETO do th:object.
-      th:field escreve sozinho id="nome", name="nome" e value="(valor atual)".
-  - #fields.hasErrors('nome'): pergunta ao BindingResult se o campo tem erro.
-  - th:errors="*{nome}": escreve a(s) mensagem(ns) de erro do campo.
-  - th:errorclass: acrescenta uma classe ao input quando o campo tem erro.
-  =====================================================================
-*/-->
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 
 <head th:replace="~{fragments/layout :: head('Criar conta')}">
@@ -58,11 +27,7 @@
     </aside>
 
     <main class="entrada__formulario">
-      <!--/*
-        th:object="${cadastro}": a partir daqui, *{campo} quer dizer
-        ${cadastro.campo}. O nome "cadastro" precisa ser igual ao do
-        model.addAttribute("cadastro", ...) e do @ModelAttribute("cadastro").
-      */-->
+
       <form th:action="@{/cadastro}" th:object="${cadastro}" method="post">
         <div>
           <h2>Criar conta</h2>
@@ -71,34 +36,18 @@
 
         <div th:replace="~{fragments/layout :: avisos}"></div>
 
-        <!--/* ---------- Nome ---------- */-->
         <div class="campo">
           <label for="nome">Nome completo</label>
-          <!--/*
-            th:field="*{nome}" gera:  id="nome" name="nome" value="..."
-            th:errorclass="invalido": se o campo tiver erro no servidor,
-            o input ganha class="invalido" (borda vermelha no CSS).
-          */-->
+
           <input type="text" th:field="*{nome}" th:errorclass="invalido"
                  autocomplete="name" required minlength="3">
-          <!--/*
-            Só aparece se o servidor achou erro no nome.
-            th:errors escreve a mensagem da anotação, por exemplo
-            @NotBlank(message = "Informe seu nome.").
-          */-->
+
           <span class="campo__erro" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Informe seu nome.</span>
         </div>
 
-        <!--/* ---------- Telefone ---------- */-->
         <div class="campo">
           <label for="telefone">Telefone</label>
-          <!--/*
-            pattern é uma expressão regular que o navegador confere antes
-            de enviar. Esta aceita 10 ou 11 dígitos, com ou sem parênteses,
-            espaço e traço: 62999998888, (62) 99999-8888, 62 3333-4444.
-            O title vira a dica que o navegador mostra quando não bate.
-            Use a mesma regex no @Pattern do CadastroForm.
-          */-->
+
           <input type="tel" th:field="*{telefone}" th:errorclass="invalido"
                  autocomplete="tel" placeholder="(62) 99999-9999" required
                  pattern="\(?[1-9][0-9]\)?\s?9?[0-9]{4}-?[0-9]{4}"
@@ -106,25 +55,17 @@
           <span class="campo__erro" th:if="${#fields.hasErrors('telefone')}" th:errors="*{telefone}">Telefone inválido.</span>
         </div>
 
-        <!--/* ---------- E-mail ---------- */-->
         <div class="campo">
           <label for="email">E-mail</label>
           <input type="email" th:field="*{email}" th:errorclass="invalido"
                  autocomplete="email" placeholder="nome@email.com" required>
-          <!--/* Aqui também aparece "Este e-mail já tem cadastro." (UC01, 3a) */-->
+
           <span class="campo__erro" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">E-mail inválido.</span>
         </div>
 
-        <!--/* ---------- Senha ---------- */-->
         <div class="campo">
           <label for="senha">Senha</label>
-          <!--/*
-            minlength="8": o navegador não deixa enviar com menos de 8.
-            Aqui NÃO usamos th:field de propósito: ele devolveria a senha
-            digitada dentro do value quando a página volta com erro.
-            Escrevemos id e name à mão (o name "senha" ainda liga o campo
-            ao CadastroForm) e usamos th:classappend para a borda vermelha.
-          */-->
+
           <input type="password" id="senha" name="senha"
                  th:classappend="${#fields.hasErrors('senha')} ? 'invalido'"
                  autocomplete="new-password" required minlength="8">

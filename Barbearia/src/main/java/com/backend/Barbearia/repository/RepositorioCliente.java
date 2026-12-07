@@ -16,9 +16,7 @@ public class RepositorioCliente {
     
     public RepositorioCliente(RepositorioJSON json) {
         this.json = json;
-        List<Cliente> clientes = json.ler(arquivo,new TypeReference<List<Cliente>>() {
-            
-        });
+        List<Cliente> clientes = json.ler(arquivo,new TypeReference<List<Cliente>>() {});
         for (Cliente c : clientes) {
             porEmail.put(c.getEmail(),c);
         }
