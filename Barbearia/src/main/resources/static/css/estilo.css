@@ -1,395 +1,77 @@
-/* =========================================================
-   Elegance - estilo.css (versão simples)
-   Só duas cores: preto (fundo) e dourado (texto, bordas e botões).
-   ========================================================= */
+/* Elegance - só duas cores: preto e dourado */
+:root { --preto: #111; --dourado: #C9A24B; }
 
-:root {
-  --preto: #111111;
-  --dourado: #C9A24B;
-}
-
-/* ---------- Base ---------- */
 * { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--preto);
-  color: var(--dourado);
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
+body { margin: 0; background: var(--preto); color: var(--dourado); font-family: Arial, sans-serif; }
 a { color: var(--dourado); }
+h1, h2 { margin: 0 0 8px; }
+p, dd { margin: 0; }
+button, input, select { font: inherit; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
-h1, h2, h3 { margin: 0; font-family: Georgia, serif; }
+/* esconde o radio, mas o leitor de tela ainda lê */
+.so-leitor { position: absolute; opacity: 0; width: 1px; }
 
-.titulo { font-size: 28px; }
-.subtitulo { margin: 4px 0 0; opacity: .8; }
+/* cabeçalho */
+.cabecalho { display: flex; justify-content: space-between; padding: 16px 40px; border-bottom: 1px solid; }
+.cabecalho__esquerda, .cabecalho__usuario, .menu { display: flex; align-items: center; gap: 24px; }
+.logo { font-weight: bold; text-decoration: none; }
 
-.so-leitor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+/* conteúdo das páginas */
+.conteudo { max-width: 1100px; margin: 0 auto; padding: 32px 40px; }
+.topo-pagina, .caixa__cabeca, .resumo__valor { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+/* login e cadastro: duas colunas */
+.entrada { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.entrada__apresentacao { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 48px; border-right: 1px solid; }
+.entrada__formulario { display: flex; align-items: center; justify-content: center; }
+
+/* formulários e listas em coluna */
+.entrada__formulario form, .campo, .lista, .agendar__passos, .agendar__escolhas,
+.barbeiro__lateral, .linha-tempo, .caixa, .resumo, .confirmacao, .fila {
+  display: flex; flex-direction: column; gap: 12px;
 }
+.entrada__formulario form { width: 380px; }
 
-/* ---------- Logo e cabeçalho ---------- */
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  font-weight: bold;
-  letter-spacing: 3px;
-}
-
-.logo__marca, .avatar, .fila__posicao {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--dourado);
-  border-radius: 50%;
-}
-
-.cabecalho {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 40px;
-  border-bottom: 1px solid var(--dourado);
-}
-
-.cabecalho__esquerda, .cabecalho__usuario, .menu {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.menu a { text-decoration: none; }
-.menu a[aria-current="page"] { text-decoration: underline; }
-
-/* ---------- Página ---------- */
-.conteudo {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 32px 40px;
-}
-
-.topo-pagina {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.secao { margin-top: 32px; }
-.secao__titulo { font-size: 20px; margin-bottom: 12px; }
-
-/* ---------- Login e cadastro ---------- */
-.entrada {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 100vh;
-}
-
-.entrada__apresentacao {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 48px;
-  border-right: 1px solid var(--dourado);
-}
-
-.entrada__chamada h1 { font-size: 36px; margin-bottom: 12px; }
-
-.filete {
-  width: 60px;
-  border-top: 2px solid var(--dourado);
-  margin-bottom: 16px;
-}
-
-.entrada__formulario {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px;
-}
-
-.entrada__formulario form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-  max-width: 380px;
-}
-
-/* ---------- Campos de formulário ---------- */
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-input, select {
-  padding: 10px 12px;
-  background: var(--preto);
-  color: var(--dourado);
-  border: 1px solid var(--dourado);
-  border-radius: 6px;
-  font: inherit;
-  color-scheme: dark; /* deixa o calendário do input date escuro */
-}
-
+input, select { padding: 10px; background: var(--preto); color: var(--dourado); border: 1px solid; border-radius: 6px; color-scheme: dark; }
 .invalido { border-width: 2px; }
-.campo__dica, .passo__nota { font-size: 13px; opacity: .8; }
-.campo__erro { font-size: 13px; font-weight: bold; }
 
-/* ---------- Botões ---------- */
-.botao {
-  display: inline-block;
-  padding: 10px 20px;
-  background: var(--dourado);
-  color: var(--preto);
-  border: 1px solid var(--dourado);
-  border-radius: 6px;
-  font: inherit;
-  font-weight: bold;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.botao--contorno, .botao--neutro {
-  background: var(--preto);
-  color: var(--dourado);
-}
-
-.botao:hover { opacity: .85; }
-.botao--pequeno { padding: 6px 12px; font-size: 13px; }
+/* botões: cheio (dourado) ou só contorno */
+.botao, .botao-link, .botao-icone { display: inline-block; padding: 10px 18px; background: var(--dourado); color: var(--preto); border: 1px solid var(--dourado); border-radius: 6px; font-weight: bold; text-decoration: none; cursor: pointer; }
+.botao--contorno, .botao--neutro, .botao-link, .botao-icone { background: var(--preto); color: var(--dourado); }
+.botao--pequeno { padding: 6px 12px; }
 .botao--largo { width: 100%; }
-.botao:disabled { opacity: .4; cursor: not-allowed; }
+.botao:disabled { opacity: .4; }
 
-.botao-icone {
-  display: inline-flex;
-  padding: 6px;
-  border: 1px solid var(--dourado);
-  border-radius: 6px;
+/* caixas com borda dourada */
+.aviso, .etiqueta, .cartao-agendamento, .vazio, .passo, .resumo, .confirmacao,
+.item-agenda, .caixa, .opcao, .horario {
+  padding: 16px; border: 1px solid; border-radius: 8px;
 }
+.etiqueta { padding: 2px 10px; font-size: 12px; }
+.etiqueta--EM_ATENDIMENTO, .etiqueta--ENCAIXE { background: var(--dourado); color: var(--preto); }
 
-.botao-link {
-  background: none;
-  border: none;
-  color: var(--dourado);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+/* linhas com itens lado a lado */
+.cartao-agendamento, .item-agenda, .cartao-agendamento__acoes, .item-agenda__acoes,
+.item-agenda__acoes form, .confirmacao__acoes, .navegar-data, .fila__item, .linha-data, .opcao {
+  display: flex; align-items: center; gap: 12px;
 }
+.cartao-agendamento__info, .item-agenda__info, .fila__textos, .opcao__textos, .data-bloco { display: flex; flex-direction: column; flex: 1; }
+.data-bloco { flex: 0; font-weight: bold; }
 
-/* ---------- Avisos e etiquetas ---------- */
-.avisos { display: flex; flex-direction: column; gap: 8px; }
+.tabela { width: 100%; border-collapse: collapse; text-align: left; }
+.tabela th, .tabela td { padding: 10px; border-bottom: 1px solid; }
 
-.aviso {
-  margin: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--dourado);
-  border-radius: 6px;
-}
+/* agendar e agenda do barbeiro: conteúdo + coluna lateral */
+.agendar, .barbeiro { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+.grade-opcoes, .horarios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.opcao, .horario { cursor: pointer; text-align: center; }
 
-.aviso--erro { border-width: 2px; font-weight: bold; }
+/* opção escolhida fica dourada */
+.opcao:has(input:checked), .horario:has(input:checked) { background: var(--dourado); color: var(--preto); }
 
-.etiqueta {
-  display: inline-block;
-  padding: 2px 10px;
-  border: 1px solid var(--dourado);
-  border-radius: 20px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.etiqueta--EM_ATENDIMENTO, .etiqueta--ENCAIXE {
-  background: var(--dourado);
-  color: var(--preto);
-}
-
-.etiqueta--CANCELADO, .etiqueta--NAO_COMPARECEU { opacity: .6; }
-
-/* ---------- Caixas (cartões) ---------- */
-.cartao-agendamento, .vazio, .passo, .resumo, .confirmacao,
-.item-agenda, .caixa {
-  padding: 20px;
-  border: 1px solid var(--dourado);
-  border-radius: 10px;
-}
-
-.vazio { text-align: center; }
-
-/* ---------- Meus agendamentos ---------- */
-.lista { display: flex; flex-direction: column; gap: 12px; }
-
-.cartao-agendamento {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.data-bloco {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 56px;
-  font-weight: bold;
-}
-
-.data-bloco__dia { font-size: 24px; }
-.data-bloco__mes { font-size: 12px; }
-
-.cartao-agendamento__info, .item-agenda__info, .fila__textos, .opcao__textos {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.cartao-agendamento__servico, .item-agenda__cliente, .fila__nome, .opcao__nome {
-  font-weight: bold;
-}
-
-.cartao-agendamento__acoes, .item-agenda__acoes, .confirmacao__acoes, .navegar-data {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.cartao-agendamento__bloqueado { font-size: 13px; opacity: .8; }
-
-.tabela { width: 100%; border-collapse: collapse; }
-
-.tabela th, .tabela td {
-  padding: 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--dourado);
-}
-
-/* ---------- Agendar ---------- */
-.agendar {
-  display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: 24px;
-  align-items: start;
-}
-
-.agendar__passos, .agendar__escolhas {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-fieldset.passo { margin: 0; }
-
-.passo__titulo { font-family: inherit; font-size: 18px; font-weight: bold; padding: 0 6px; }
-.passo__cabeca { display: flex; justify-content: space-between; margin-bottom: 12px; }
-
-.grade-opcoes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-/* opções de serviço/barbeiro e horários: o radio fica escondido
-   e o cartão inteiro vira o botão de escolha */
-.opcao, .horario {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--dourado);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.opcao__detalhe { font-size: 13px; }
-
-.opcao:has(input:checked), .horario:has(input:checked) {
-  background: var(--dourado);
-  color: var(--preto);
-}
-
-.opcao:has(input:checked) .avatar { border-color: var(--preto); }
-
-.opcao:has(input:focus-visible), .horario:has(input:focus-visible) {
-  outline: 2px solid var(--dourado);
-  outline-offset: 2px;
-}
-
-.linha-data { display: flex; align-items: flex-end; gap: 12px; }
-
-.horarios {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-}
-
-.horario { justify-content: center; }
-
-.resumo { display: flex; flex-direction: column; gap: 12px; }
-.resumo dl, .detalhes { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; }
-.resumo dd, .detalhes dd { margin: 0; text-align: right; font-weight: bold; }
-
-.resumo__valor {
-  display: flex;
-  justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid var(--dourado);
-}
-
-.resumo__preco { font-size: 22px; font-weight: bold; }
-.resumo__nota { font-size: 13px; opacity: .8; }
-
-/* ---------- Cancelar ---------- */
-.confirmacao {
-  max-width: 480px;
-  margin: 40px auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* ---------- Área do barbeiro ---------- */
-.barbeiro {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 24px;
-  align-items: start;
-}
-
-.barbeiro__lateral { display: flex; flex-direction: column; gap: 16px; }
-
-.linha-tempo { display: flex; flex-direction: column; gap: 10px; }
-
-.item-agenda {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 20px;
-}
-
-.item-agenda__acoes form { display: flex; align-items: center; gap: 6px; }
-.item-agenda__hora { width: 110px; font-weight: bold; }
-.item-agenda__servico, .item-agenda__espera, .fila__detalhe { font-size: 13px; }
-.item-agenda--livre { border-style: dashed; opacity: .7; }
-.item-agenda--EM_ATENDIMENTO { border-width: 2px; }
+.confirmacao { max-width: 480px; margin: 40px auto; }
+.item-agenda__hora { white-space: nowrap; }
+.item-agenda--livre { border-style: dashed; }
 .item-agenda--NAO_COMPARECEU, .item-agenda--CANCELADO { opacity: .5; }
-
-.caixa { display: flex; flex-direction: column; gap: 12px; }
-.caixa--dourada { border-width: 2px; }
-.caixa__cabeca { display: flex; justify-content: space-between; align-items: center; }
-.caixa__titulo { font-size: 18px; }
-.caixa__subtitulo { font-size: 16px; }
-
-.fila { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.fila__item { display: flex; align-items: center; gap: 12px; }
-.fila__vazia { opacity: .7; }
+.fila { list-style: none; padding: 0; }
