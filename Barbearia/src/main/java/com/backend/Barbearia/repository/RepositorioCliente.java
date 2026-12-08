@@ -27,6 +27,12 @@ public class RepositorioCliente {
     public Optional<Cliente>buscarPorEmail(String email) {
         return Optional.ofNullable(porEmail.get(email));
     }
+    public Optional<Cliente> buscarPorId(long id) {
+        for (Cliente c : porEmail.values()) {
+            if (c.getId() == id) return Optional.of(c);
+        }
+        return Optional.empty();
+    }
     public long proximoId() {
         return porEmail.size() + 1;
     }
